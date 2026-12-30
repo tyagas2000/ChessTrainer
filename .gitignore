@@ -1,3 +1,9 @@
+# Signing keys & secrets (NEVER commit)
+*.jks
+*.keystore
+keystore.properties
+**/keystore.properties
+
 # Build artifacts & binaries (keep repo well below GitHub 100 MB limit)
 *.apk
 *.aab
