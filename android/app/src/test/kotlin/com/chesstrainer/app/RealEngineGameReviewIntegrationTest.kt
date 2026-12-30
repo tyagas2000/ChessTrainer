@@ -20,7 +20,9 @@ class RealEngineGameReviewIntegrationTest {
 
     @Test
     fun blunder_game_with_real_tyagas_produces_low_black_accuracy_and_flags_blunders() = runBlocking {
-        val hostTyagas = File("/home/tyagas/Chessbot/target/release/tyagas")
+        val binPath = System.getenv("TYAGAS_BIN")?.takeIf { it.isNotBlank() }
+            ?: "/home/tyagas/Chessbot/target/release/tyagas"
+        val hostTyagas = File(binPath)
         assumeTrue("Host tyagas binary not found at ${hostTyagas.absolutePath}", hostTyagas.exists())
 
         val info = EngineInfo(

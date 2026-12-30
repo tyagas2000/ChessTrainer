@@ -1,5 +1,7 @@
 # ChessTrainer — Offline Android Chess Training & Analysis
 
+[![Android CI](https://github.com/tyagas2000/ChessTrainer/actions/workflows/ci.yml/badge.svg)](https://github.com/tyagas2000/ChessTrainer/actions/workflows/ci.yml)
+
 **ChessTrainer** is a fully offline **Kotlin + Jetpack Compose (Material 3)** Android app combining multi-engine UCI play, Chess.com-style Game Review, live variation analysis, spaced-repetition training, and a local puzzle and opening database.
 
 - **Download APK:** [GitHub Releases](https://github.com/tyagas2000/ChessTrainer/releases)
