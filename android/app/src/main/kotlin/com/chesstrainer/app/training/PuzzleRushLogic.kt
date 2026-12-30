@@ -1,16 +1,18 @@
 package com.chesstrainer.app.training
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
 import java.util.Locale
 
 enum class RushMode(
-    val label: String,
-    val shortLabel: String,
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val shortLabelRes: Int,
     val durationSeconds: Int?,
     val maxLives: Int = 3,
 ) {
-    THREE_MINUTES("3 Dakika", "3 dk", 180, 3),
-    FIVE_MINUTES("5 Dakika", "5 dk", 300, 3),
-    SURVIVAL("Hayatta Kalma", "Süresiz", null, 3),
+    THREE_MINUTES(R.string.rush_mode_3m, R.string.rush_mode_3m_short, 180, 3),
+    FIVE_MINUTES(R.string.rush_mode_5m, R.string.rush_mode_5m_short, 300, 3),
+    SURVIVAL(R.string.rush_mode_survival, R.string.rush_mode_survival_short, null, 3),
 }
 
 object PuzzleRushCurve {

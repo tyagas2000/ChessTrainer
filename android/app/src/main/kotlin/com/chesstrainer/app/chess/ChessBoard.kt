@@ -789,9 +789,9 @@ class ChessBoard private constructor(
     fun uciMovesString(): String = moveHistory.joinToString(" ") { it.uci }
 
     fun exportPgn(
-        whiteName: String = "Oyuncu",
+        whiteName: String = "Player",
         blackName: String = "tyagas",
-        event: String = "ChessTrainer Çevrimdışı",
+        event: String = "ChessTrainer Offline",
         eco: String? = null,
         openingName: String? = null,
         resultOverride: String? = null,

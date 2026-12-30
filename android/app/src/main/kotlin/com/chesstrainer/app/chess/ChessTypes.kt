@@ -1,5 +1,8 @@
 package com.chesstrainer.app.chess
 
+import com.chesstrainer.app.R
+import com.chesstrainer.app.ui.i18n.UiText
+
 enum class PieceColor(val fenChar: Char) {
     WHITE('w'),
     BLACK('b');
@@ -107,14 +110,28 @@ sealed interface GameStatus {
         else -> "1/2-1/2"
     }
 
+    fun toUiText(): UiText = when (this) {
+        is Ongoing -> UiText.DynamicString("")
+        is Checkmate -> UiText.StringResource(
+            if (winner == PieceColor.WHITE) R.string.status_checkmate_white else R.string.status_checkmate_black
+        )
+        is Timeout -> UiText.StringResource(
+            if (winner == PieceColor.WHITE) R.string.status_timeout_white else R.string.status_timeout_black
+        )
+        is Stalemate -> UiText.StringResource(R.string.status_stalemate)
+        is DrawInsufficientMaterial -> UiText.StringResource(R.string.status_draw_insufficient)
+        is DrawFiftyMoveRule -> UiText.StringResource(R.string.status_draw_fifty)
+        is DrawThreefoldRepetition -> UiText.StringResource(R.string.status_draw_repetition)
+    }
+
     fun toTurkishLabel(): String = when (this) {
         is Ongoing -> ""
-        is Checkmate -> if (winner == PieceColor.WHITE) "Şah Mat — Beyaz kazandı" else "Şah Mat — Siyah kazandı"
-        is Timeout -> if (winner == PieceColor.WHITE) "Süre Bitti — Beyaz kazandı" else "Süre Bitti — Siyah kazandı"
-        is Stalemate -> "Pat — Berabere"
-        is DrawInsufficientMaterial -> "Yetersiz materyal — Berabere"
-        is DrawFiftyMoveRule -> "50 hamle kuralı — Berabere"
-        is DrawThreefoldRepetition -> "3 kez tekrar — Berabere"
+        is Checkmate -> if (winner == PieceColor.WHITE) "Checkmate — White wins" else "Checkmate — Black wins"
+        is Timeout -> if (winner == PieceColor.WHITE) "Timeout — White wins" else "Timeout — Black wins"
+        is Stalemate -> "Stalemate — Draw"
+        is DrawInsufficientMaterial -> "Insufficient material — Draw"
+        is DrawFiftyMoveRule -> "50-move rule — Draw"
+        is DrawThreefoldRepetition -> "Threefold repetition — Draw"
     }
 }
 

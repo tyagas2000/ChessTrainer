@@ -46,13 +46,13 @@ class Phase9TrainingModesTest {
         assertTrue("Expected at least 8 starter lines", RepertoirePresets.STARTERS.size >= 8)
         for (preset in RepertoirePresets.STARTERS) {
             assertTrue("Side must be WHITE or BLACK", preset.side == "WHITE" || preset.side == "BLACK")
-            assertTrue("ECO must not be blank for ${preset.name}", preset.eco.isNotBlank())
+            assertTrue("ECO must not be blank for ${preset.id}", preset.eco.isNotBlank())
             val board = ChessBoard.startpos()
             val moves = preset.uciMoves.trim().split(Regex("\\s+"))
-            assertTrue("Preset ${preset.name} should have moves", moves.size >= 6)
+            assertTrue("Preset ${preset.id} should have moves", moves.size >= 6)
             for (uci in moves) {
                 val rec = board.makeUciMove(uci)
-                assertNotNull("Illegal move '$uci' in preset '${preset.name}'", rec)
+                assertNotNull("Illegal move '$uci' in preset '${preset.id}'", rec)
             }
         }
 

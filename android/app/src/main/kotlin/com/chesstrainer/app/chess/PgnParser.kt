@@ -6,8 +6,8 @@ data class ParsedPgn(
     val uciMoves: List<String>,
     val sanMoves: List<String>,
 ) {
-    val whiteName: String get() = headers["White"] ?: "Beyaz"
-    val blackName: String get() = headers["Black"] ?: "Siyah"
+    val whiteName: String get() = headers["White"] ?: "White"
+    val blackName: String get() = headers["Black"] ?: "Black"
     val result: String get() = headers["Result"] ?: "*"
     val eco: String get() = headers["ECO"] ?: ""
     val openingName: String get() = headers["Opening"] ?: ""
@@ -21,7 +21,7 @@ object PgnParser {
 
     fun parse(rawPgn: String): Result<ParsedPgn> = runCatching {
         val text = rawPgn.replace("\r\n", "\n").replace('\r', '\n').trim()
-        require(text.isNotEmpty()) { "PGN metni boş." }
+        require(text.isNotEmpty()) { "PGN text is empty." }
 
         val headers = LinkedHashMap<String, String>()
         val bodyBuilder = StringBuilder()
@@ -63,13 +63,13 @@ object PgnParser {
 
             val move = board.parseSanMove(token)
                 ?: board.parseUciMove(token)
-                ?: error("Geçersiz hamle: '$token' (konum: ${board.toFen()})")
+                ?: error("Invalid move: '$token' (position: ${board.toFen()})")
             val rec = board.makeMove(move)
             uciMoves.add(rec.uci)
             sanMoves.add(rec.san)
         }
 
-        require(uciMoves.isNotEmpty()) { "PGN içinde oynanabilir hamle bulunamadı." }
+        require(uciMoves.isNotEmpty()) { "No playable moves found in PGN." }
 
         ParsedPgn(
             headers = headers,

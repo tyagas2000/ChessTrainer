@@ -36,9 +36,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.training.PuzzleRushCurve
 import com.chesstrainer.app.training.RushMode
@@ -117,7 +119,7 @@ fun PuzzleRushScreen(
                             color = ChessGreen.copy(alpha = 0.18f),
                         ) {
                             Text(
-                                text = "Skor: ${state.score}",
+                                text = stringResource(R.string.rush_score, state.score),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 color = ChessGreen,
@@ -148,14 +150,22 @@ fun PuzzleRushScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val sideLabel = if (state.playerSide == PieceColor.WHITE) "Beyaz oynar" else "Siyah oynar"
+                    val sideLabel = stringResource(
+                        if (state.playerSide == PieceColor.WHITE) R.string.rush_white_to_move
+                        else R.string.rush_black_to_move
+                    )
+                    val feedback = state.feedbackUiText.asString()
                     Text(
-                        text = state.feedbackText.ifBlank { sideLabel },
+                        text = feedback.ifBlank { sideLabel },
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = if (state.feedbackIsError) CoralError else ChessGreen,
                     )
                     Text(
-                        text = "Seri ${state.streak} · #${state.currentPuzzle?.rating ?: state.targetRatingRange.first}",
+                        text = stringResource(
+                            R.string.rush_streak_rating,
+                            state.streak,
+                            state.currentPuzzle?.rating ?: state.targetRatingRange.first,
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -180,7 +190,7 @@ fun PuzzleRushScreen(
                     OutlinedButton(onClick = viewModel::stopAndFinish) {
                         Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(4.dp))
-                        Text("Turu Bitir")
+                        Text(stringResource(R.string.rush_end_run))
                     }
                 }
             }
@@ -218,12 +228,12 @@ private fun RushSetupCard(
             ) {
                 Icon(Icons.Filled.Bolt, contentDescription = null, tint = AmberWarning)
                 Text(
-                    text = "Puzzle Rush / Storm",
+                    text = stringResource(R.string.rush_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
             }
             Text(
-                text = "800 reytingden başlayarak her doğru çözümde zorlaşan seri taktik yarışı. 3 can hakkın var!",
+                text = stringResource(R.string.rush_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -236,7 +246,7 @@ private fun RushSetupCard(
                     FilterChip(
                         selected = state.mode == mode,
                         onClick = { onSelectMode(mode) },
-                        label = { Text(mode.label, fontSize = 12.sp) },
+                        label = { Text(stringResource(mode.labelRes), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = ChessGreen.copy(alpha = 0.22f),
                             selectedLabelColor = ChessGreen,
@@ -249,9 +259,9 @@ private fun RushSetupCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                RecordChip(label = "3 dk", value = state.best3m)
-                RecordChip(label = "5 dk", value = state.best5m)
-                RecordChip(label = "Hayatta Kalma", value = state.bestSurvival)
+                RecordChip(label = stringResource(R.string.rush_mode_3m_short), value = state.best3m)
+                RecordChip(label = stringResource(R.string.rush_mode_5m_short), value = state.best5m)
+                RecordChip(label = stringResource(R.string.rush_mode_survival), value = state.bestSurvival)
             }
 
             Button(
@@ -261,7 +271,10 @@ private fun RushSetupCard(
             ) {
                 Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("${state.mode.label} Başlat", fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.rush_start_mode, stringResource(state.mode.labelRes)),
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
@@ -309,7 +322,7 @@ private fun RushSummaryCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = if (state.newRecord) "Yeni Kişisel Rekor!" else "Tur Tamamlandı",
+                text = stringResource(if (state.newRecord) R.string.rush_new_record else R.string.rush_complete),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = if (state.newRecord) AmberWarning else MaterialTheme.colorScheme.onSurface,
             )
@@ -319,7 +332,12 @@ private fun RushSummaryCard(
                 color = ChessGreen,
             )
             Text(
-                text = "Mod: ${state.mode.label} · En İyi Seri: ${state.bestStreakInRun} · Rekor: ${state.bestForMode()}",
+                text = stringResource(
+                    R.string.rush_summary_meta,
+                    stringResource(state.mode.labelRes),
+                    state.bestStreakInRun,
+                    state.bestForMode(),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -333,9 +351,9 @@ private fun RushSummaryCard(
                 ) {
                     Text(
                         if (state.missedAddedToDeck) {
-                            "${state.missedItems.size} bulmaca Tekrar Destesine eklendi"
+                            stringResource(R.string.rush_missed_added, state.missedItems.size)
                         } else {
-                            "Yanlış Yapılan ${state.missedItems.size} Bulmacayı Tekrara Ekle"
+                            stringResource(R.string.rush_add_missed, state.missedItems.size)
                         }
                     )
                 }
@@ -346,7 +364,7 @@ private fun RushSummaryCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) {
-                    Text("Modlar")
+                    Text(stringResource(R.string.rush_modes))
                 }
                 Button(
                     onClick = onRestart,
@@ -355,7 +373,7 @@ private fun RushSummaryCard(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("Tekrar Oyna")
+                    Text(stringResource(R.string.rush_play_again))
                 }
             }
         }

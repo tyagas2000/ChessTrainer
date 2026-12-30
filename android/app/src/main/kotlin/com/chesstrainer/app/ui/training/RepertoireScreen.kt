@@ -37,9 +37,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.training.RepertoirePresets
 import com.chesstrainer.app.ui.components.ChessBoardView
@@ -59,6 +61,8 @@ fun RepertoireScreen(
     val studyFullWidth = fullWidthBoard && state.activeTab == RepertoireTab.STUDY && state.activeLine != null
     val hPad = if (studyFullWidth) 0.dp else 12.dp
 
+    val starterNames = RepertoirePresets.STARTERS.associate { it.id to stringResource(it.nameRes) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -74,10 +78,11 @@ fun RepertoireScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (tab in RepertoireTab.entries) {
+                val baseLabel = stringResource(tab.labelRes)
                 val label = if (tab == RepertoireTab.STUDY && state.dueCount > 0) {
-                    "${tab.label} (${state.dueCount})"
+                    "$baseLabel (${state.dueCount})"
                 } else {
-                    tab.label
+                    baseLabel
                 }
                 FilterChip(
                     selected = state.activeTab == tab,
@@ -92,8 +97,8 @@ fun RepertoireScreen(
         }
 
         when (state.activeTab) {
-            RepertoireTab.STUDY -> RepertoireStudySection(state, viewModel, boardTheme, studyFullWidth)
-            RepertoireTab.LINES -> RepertoireLinesSection(state, viewModel)
+            RepertoireTab.STUDY -> RepertoireStudySection(state, viewModel, starterNames, boardTheme, studyFullWidth)
+            RepertoireTab.LINES -> RepertoireLinesSection(state, viewModel, starterNames)
             RepertoireTab.ADD -> RepertoireAddSection(state, viewModel, boardTheme)
         }
     }
@@ -103,6 +108,7 @@ fun RepertoireScreen(
 private fun RepertoireStudySection(
     state: RepertoireUiState,
     viewModel: RepertoireViewModel,
+    starterNames: Map<String, String>,
     boardTheme: BoardTheme,
     fullWidth: Boolean,
 ) {
@@ -118,23 +124,23 @@ private fun RepertoireStudySection(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Açılış Repertuvarın Boş",
+                    text = stringResource(R.string.rep_empty_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
                 Text(
-                    text = "Tek dokunuşla 9 temel popüler açılış hattını ekleyip SM-2 aralıklı tekrarla çalışmaya başla.",
+                    text = stringResource(R.string.rep_empty_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
-                        onClick = viewModel::addAllStarters,
+                        onClick = { viewModel.addAllStarters(starterNames) },
                         colors = ButtonDefaults.buttonColors(containerColor = ChessGreen),
                     ) {
-                        Text("Hazır Paketleri Ekle")
+                        Text(stringResource(R.string.rep_add_starters))
                     }
                     OutlinedButton(onClick = { viewModel.selectTab(RepertoireTab.ADD) }) {
-                        Text("Kendi Hattını Ekle")
+                        Text(stringResource(R.string.rep_add_custom))
                     }
                 }
             }
@@ -142,7 +148,10 @@ private fun RepertoireStudySection(
         return
     }
 
-    val sideText = if (state.studyPlayerSide == PieceColor.WHITE) "Beyaz" else "Siyah"
+    val sideText = stringResource(
+        if (state.studyPlayerSide == PieceColor.WHITE) R.string.common_white else R.string.common_black
+    )
+    val feedbackText = state.studyFeedbackUiText.asString()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -156,14 +165,14 @@ private fun RepertoireStudySection(
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             )
             Text(
-                text = "$sideText · Hamle ${state.studyMoveIndex}/${state.studyMoves.size}",
+                text = stringResource(R.string.rep_move_progress, sideText, state.studyMoveIndex, state.studyMoves.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (state.studyFeedback.isNotBlank()) {
+        if (feedbackText.isNotBlank() && state.studyCompleted) {
             Text(
-                text = if (state.studyCompleted) "✓" else "",
+                text = "✓",
                 color = ChessGreen,
                 fontWeight = FontWeight.Bold,
             )
@@ -181,9 +190,9 @@ private fun RepertoireStudySection(
         onMoveSelected = viewModel::onStudyMove,
     )
 
-    if (state.studyFeedback.isNotBlank()) {
+    if (feedbackText.isNotBlank()) {
         Text(
-            text = state.studyFeedback,
+            text = feedbackText,
             modifier = Modifier.padding(horizontal = if (fullWidth) 12.dp else 0.dp),
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             color = if (state.studyFeedbackIsError) CoralError else ChessGreen,
@@ -202,7 +211,7 @@ private fun RepertoireStudySection(
         ) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.size(4.dp))
-            Text("Baştan")
+            Text(stringResource(R.string.rep_restart))
         }
         Button(
             onClick = viewModel::loadNextDueLine,
@@ -211,7 +220,7 @@ private fun RepertoireStudySection(
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.size(4.dp))
-            Text("Sonraki Hat")
+            Text(stringResource(R.string.rep_next_line))
         }
     }
 }
@@ -220,11 +229,12 @@ private fun RepertoireStudySection(
 private fun RepertoireLinesSection(
     state: RepertoireUiState,
     viewModel: RepertoireViewModel,
+    starterNames: Map<String, String>,
 ) {
     if (state.lines.isNotEmpty()) {
         val now = System.currentTimeMillis()
         Text(
-            text = "Kayıtlı Hatlar (${state.lines.size})",
+            text = stringResource(R.string.rep_saved_lines, state.lines.size),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
         )
         for (line in state.lines) {
@@ -256,7 +266,7 @@ private fun RepertoireLinesSection(
                                     color = AmberWarning.copy(alpha = 0.22f),
                                 ) {
                                     Text(
-                                        text = "Vadesi geldi",
+                                        text = stringResource(R.string.rep_due_badge),
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = AmberWarning,
@@ -264,18 +274,28 @@ private fun RepertoireLinesSection(
                                 }
                             }
                         }
-                        val sideLabel = if (line.side == "BLACK") "Siyah" else "Beyaz"
+                        val sideLabel = stringResource(
+                            if (line.side == "BLACK") R.string.common_black else R.string.common_white
+                        )
                         Text(
-                            text = "${line.eco} · $sideLabel · Aralık: ${line.intervalDays}g",
+                            text = stringResource(R.string.rep_line_meta, line.eco, sideLabel, line.intervalDays),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { viewModel.startLine(line, switchToStudy = true) }) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Çalış", tint = ChessGreen)
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(R.string.rep_tab_study),
+                            tint = ChessGreen,
+                        )
                     }
                     IconButton(onClick = { viewModel.deleteLine(line) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Sil", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.common_delete),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -288,17 +308,18 @@ private fun RepertoireLinesSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Hazır Başlangıç Paketleri",
+            text = stringResource(R.string.rep_starters_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
         )
-        OutlinedButton(onClick = viewModel::addAllStarters) {
-            Text("Tümünü Ekle", fontSize = 12.sp)
+        OutlinedButton(onClick = { viewModel.addAllStarters(starterNames) }) {
+            Text(stringResource(R.string.rep_add_all), fontSize = 12.sp)
         }
     }
 
     for (preset in RepertoirePresets.STARTERS) {
+        val localizedName = starterNames[preset.id] ?: stringResource(preset.nameRes)
         val alreadyAdded = state.lines.any {
-            it.name == preset.name && it.side == preset.side && it.uciMoves == preset.uciMoves
+            it.side == preset.side && it.uciMoves == preset.uciMoves
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -312,20 +333,27 @@ private fun RepertoireLinesSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${preset.eco} · ${preset.name}",
+                        text = "${preset.eco} · $localizedName",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     )
+                    val sideText = stringResource(
+                        if (preset.side == "BLACK") R.string.common_black else R.string.common_white
+                    )
                     Text(
-                        text = "${if (preset.side == "BLACK") "Siyah" else "Beyaz"} — ${preset.description}",
+                        text = "$sideText — ${stringResource(preset.descriptionRes)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (alreadyAdded) {
-                    Text("Eklendi", style = MaterialTheme.typography.labelSmall, color = ChessGreen)
+                    Text(stringResource(R.string.common_added), style = MaterialTheme.typography.labelSmall, color = ChessGreen)
                 } else {
-                    IconButton(onClick = { viewModel.addStarterPack(preset) }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Ekle", tint = ChessGreen)
+                    IconButton(onClick = { viewModel.addStarterPack(preset, localizedName) }) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.common_add),
+                            tint = ChessGreen,
+                        )
                     }
                 }
             }
@@ -339,6 +367,7 @@ private fun RepertoireAddSection(
     viewModel: RepertoireViewModel,
     boardTheme: BoardTheme,
 ) {
+    val addMsg = state.addMessageUiText.asString()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -351,7 +380,7 @@ private fun RepertoireAddSection(
             OutlinedTextField(
                 value = state.ecoQuery,
                 onValueChange = viewModel::updateEcoQuery,
-                label = { Text("ECO veya açılış adı ara (ör. C50, Sicilian)") },
+                label = { Text(stringResource(R.string.rep_search_eco)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
@@ -381,7 +410,7 @@ private fun RepertoireAddSection(
             OutlinedTextField(
                 value = state.draftName,
                 onValueChange = viewModel::updateDraftName,
-                label = { Text("Hat adı") },
+                label = { Text(stringResource(R.string.rep_line_name)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
@@ -394,33 +423,33 @@ private fun RepertoireAddSection(
                 OutlinedTextField(
                     value = state.draftEco,
                     onValueChange = viewModel::updateDraftEco,
-                    label = { Text("ECO") },
+                    label = { Text(stringResource(R.string.rep_eco_label)) },
                     modifier = Modifier.weight(0.45f),
                     singleLine = true,
                 )
                 FilterChip(
                     selected = state.draftSide == PieceColor.WHITE,
                     onClick = { viewModel.updateDraftSide(PieceColor.WHITE) },
-                    label = { Text("Beyaz") },
+                    label = { Text(stringResource(R.string.common_white)) },
                 )
                 FilterChip(
                     selected = state.draftSide == PieceColor.BLACK,
                     onClick = { viewModel.updateDraftSide(PieceColor.BLACK) },
-                    label = { Text("Siyah") },
+                    label = { Text(stringResource(R.string.common_black)) },
                 )
             }
 
             OutlinedTextField(
                 value = state.draftText,
                 onValueChange = viewModel::updateDraftText,
-                label = { Text("PGN veya UCI hamleler") },
+                label = { Text(stringResource(R.string.rep_pgn_uci_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 maxLines = 4,
             )
 
             Text(
-                text = "Veya tahtada oynayarak kaydet:",
+                text = stringResource(R.string.rep_record_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -441,23 +470,23 @@ private fun RepertoireAddSection(
                 OutlinedButton(onClick = viewModel::undoRecordMove) {
                     Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("Geri")
+                    Text(stringResource(R.string.common_back))
                 }
                 OutlinedButton(onClick = viewModel::resetRecordBoard) {
-                    Text("Temizle")
+                    Text(stringResource(R.string.common_clear))
                 }
                 Button(
                     onClick = viewModel::saveCustomLine,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = ChessGreen),
                 ) {
-                    Text("Hattı Kaydet")
+                    Text(stringResource(R.string.rep_save_line))
                 }
             }
 
-            if (state.addMessage.isNotBlank()) {
+            if (addMsg.isNotBlank()) {
                 Text(
-                    text = state.addMessage,
+                    text = addMsg,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (state.addIsError) CoralError else ChessGreen,
                 )

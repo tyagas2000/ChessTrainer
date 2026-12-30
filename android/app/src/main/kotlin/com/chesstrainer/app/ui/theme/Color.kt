@@ -1,10 +1,12 @@
 package com.chesstrainer.app.ui.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.chesstrainer.app.R
 
-enum class AppThemeMode(val key: String, val label: String) {
-    OLED("OLED", "OLED Siyah"),
-    CHARCOAL("CHARCOAL", "Koyu (Kömür)");
+enum class AppThemeMode(val key: String, @param:StringRes val labelRes: Int) {
+    OLED("OLED", R.string.theme_mode_oled),
+    CHARCOAL("CHARCOAL", R.string.theme_mode_charcoal);
 
     companion object {
         fun fromKey(key: String?): AppThemeMode =
@@ -14,7 +16,7 @@ enum class AppThemeMode(val key: String, val label: String) {
 
 enum class BoardTheme(
     val key: String,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val lightSquare: Color,
     val darkSquare: Color,
     val lastMoveLight: Color,
@@ -23,7 +25,7 @@ enum class BoardTheme(
 ) {
     CHESS_GREEN(
         key = "CHESS_GREEN",
-        label = "Chess.com Yeşil",
+        labelRes = R.string.board_theme_chess_green,
         lightSquare = Color(0xFFEBECD0),
         darkSquare = Color(0xFF739552),
         lastMoveLight = Color(0xFFF5F682),
@@ -32,7 +34,7 @@ enum class BoardTheme(
     ),
     CLASSIC_WOOD(
         key = "CLASSIC_WOOD",
-        label = "Klasik Ahşap",
+        labelRes = R.string.board_theme_classic_wood,
         lightSquare = Color(0xFFF0D9B5),
         darkSquare = Color(0xFFB58863),
         lastMoveLight = Color(0xFFF7EC74),
@@ -41,7 +43,7 @@ enum class BoardTheme(
     ),
     TOURNAMENT_BLUE(
         key = "TOURNAMENT_BLUE",
-        label = "Turnuva Mavi",
+        labelRes = R.string.board_theme_tournament_blue,
         lightSquare = Color(0xFFDEE3E6),
         darkSquare = Color(0xFF8CA2AD),
         lastMoveLight = Color(0xFF9AC5DB),
@@ -50,7 +52,7 @@ enum class BoardTheme(
     ),
     OLED_MINIMAL(
         key = "OLED_MINIMAL",
-        label = "OLED Minimal",
+        labelRes = R.string.board_theme_oled_minimal,
         lightSquare = Color(0xFF2A2A2E),
         darkSquare = Color(0xFF141416),
         lastMoveLight = Color(0xFF4F6B36),

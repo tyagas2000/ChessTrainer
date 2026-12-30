@@ -1,9 +1,11 @@
 package com.chesstrainer.app.ui.puzzle
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.chesstrainer.app.AppContainer
+import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.Sm2Scheduler
 import com.chesstrainer.app.audio.SoundEvent
 import com.chesstrainer.app.chess.ChessBoard
@@ -13,6 +15,7 @@ import com.chesstrainer.app.data.content.PuzzleEntity
 import com.chesstrainer.app.data.user.PuzzleAttemptEntity
 import com.chesstrainer.app.data.user.ReviewCardEntity
 import com.chesstrainer.app.data.user.UserProfileEntity
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,28 +25,33 @@ import kotlinx.coroutines.launch
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-enum class PuzzleRatingRange(val label: String, val min: Int?, val max: Int?) {
-    NEAR_ME("Reytingime Yakın", null, null),
-    R800_1200("800–1200", 800, 1199),
-    R1200_1600("1200–1600", 1200, 1599),
-    R1600_2000("1600–2000", 1600, 1999),
-    R2000_2500("2000–2500", 2000, 2500),
+enum class PuzzleRatingRange(
+    val fallbackLabel: String,
+    @param:StringRes val labelRes: Int?,
+    val min: Int?,
+    val max: Int?,
+) {
+    NEAR_ME("Near My Rating", R.string.puzzle_range_near, null, null),
+    R800_1200("800–1200", null, 800, 1199),
+    R1200_1600("1200–1600", null, 1200, 1599),
+    R1600_2000("1600–2000", null, 1600, 1999),
+    R2000_2500("2000–2500", null, 2000, 2500),
 }
 
-data class ThemeOption(val key: String?, val label: String)
+data class ThemeOption(val key: String?, @param:StringRes val labelRes: Int)
 
 val PUZZLE_THEMES = listOf(
-    ThemeOption(null, "Tümü"),
-    ThemeOption("fork", "Çatal"),
-    ThemeOption("pin", "Açmaz"),
-    ThemeOption("mateIn1", "1'de Mat"),
-    ThemeOption("mateIn2", "2'de Mat"),
-    ThemeOption("endgame", "Oyun Sonu"),
-    ThemeOption("sacrifice", "Fedalı"),
-    ThemeOption("skewer", "Şiş"),
-    ThemeOption("discoveredAttack", "Açarak Saldırı"),
-    ThemeOption("backRankMate", "Arka Sıra Mat"),
-    ThemeOption("deflection", "Saptırma"),
+    ThemeOption(null, R.string.common_all),
+    ThemeOption("fork", R.string.theme_fork),
+    ThemeOption("pin", R.string.theme_pin),
+    ThemeOption("mateIn1", R.string.theme_mate_in_1),
+    ThemeOption("mateIn2", R.string.theme_mate_in_2),
+    ThemeOption("endgame", R.string.theme_endgame),
+    ThemeOption("sacrifice", R.string.theme_sacrifice),
+    ThemeOption("skewer", R.string.theme_skewer),
+    ThemeOption("discoveredAttack", R.string.theme_discovered_attack),
+    ThemeOption("backRankMate", R.string.theme_back_rank_mate),
+    ThemeOption("deflection", R.string.theme_deflection),
 )
 
 enum class PuzzleMode {
@@ -70,7 +78,7 @@ data class PuzzleUiState(
     val solutionMoves: List<String> = emptyList(),
     val moveIndex: Int = 0,
     val feedback: PuzzleFeedback = PuzzleFeedback.NONE,
-    val statusText: String = "",
+    val statusUiText: UiText = UiText.DynamicString(""),
     val hintSquare: Int? = null,
     val ratingRange: PuzzleRatingRange = PuzzleRatingRange.NEAR_ME,
     val selectedTheme: String? = null,
@@ -150,7 +158,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                         currentReviewCard = null,
                         solutionMoves = emptyList(),
                         feedback = PuzzleFeedback.NONE,
-                        statusText = "Harika! Bugün tekrar edilecek vadesi gelmiş kart kalmadı.",
+                        statusUiText = UiText.StringResource(R.string.puzzle_review_empty),
                     )
                 }
                 return@launch
@@ -163,7 +171,9 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
             }
             val moves = card.solutionUci.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
             board = parsedBoard
-            val turnLabel = if (board.sideToMove == PieceColor.WHITE) "Beyaz" else "Siyah"
+            val turnColor = UiText.StringResource(
+                if (board.sideToMove == PieceColor.WHITE) R.string.common_white else R.string.common_black
+            )
             _uiState.update {
                 it.copy(
                     boardVersion = it.boardVersion + 1,
@@ -174,7 +184,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                     solutionMoves = moves,
                     moveIndex = 0,
                     feedback = PuzzleFeedback.YOUR_TURN,
-                    statusText = "$turnLabel oynar — doğru hamleyi hatırlayın.",
+                    statusUiText = UiText.StringResource(R.string.puzzle_turn_review, turnColor),
                     hintSquare = null,
                     failedRecordedForCurrent = false,
                     lastRatingDelta = null,
@@ -227,7 +237,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         loading = false,
                         currentPuzzle = null,
-                        statusText = "Bu filtreyle uygun bulmaca bulunamadı.",
+                        statusUiText = UiText.StringResource(R.string.puzzle_none_found),
                     )
                 }
                 return@launch
@@ -235,7 +245,6 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
 
             val moves = puzzle.moves.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
             board = ChessBoard.fromFen(puzzle.fen)
-            // Lichess format: moves[0] is the opponent's setup move, so user plays the side AFTER moves[0].
             val userColor = board.sideToMove.opposite()
 
             _uiState.update {
@@ -247,24 +256,26 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                     solutionMoves = moves,
                     moveIndex = 0,
                     feedback = PuzzleFeedback.NONE,
-                    statusText = "Rakibin hamlesi oynanıyor...",
+                    statusUiText = UiText.StringResource(R.string.puzzle_opponent_playing),
                     hintSquare = null,
                     failedRecordedForCurrent = false,
                     lastRatingDelta = null,
                 )
             }
 
-            // Auto-play setup move after brief visual delay.
             if (moves.isNotEmpty()) {
                 delay(320)
                 board.makeUciMove(moves[0])
-                val turnLabel = if (board.sideToMove == PieceColor.WHITE) "Beyaz" else "Siyah"
+                val turnColor = UiText.StringResource(
+                    if (board.sideToMove == PieceColor.WHITE) R.string.rush_white_to_move
+                    else R.string.rush_black_to_move
+                )
                 _uiState.update {
                     it.copy(
                         boardVersion = it.boardVersion + 1,
                         moveIndex = 1,
                         feedback = PuzzleFeedback.YOUR_TURN,
-                        statusText = "$turnLabel oynar — en iyi hamleyi bulun.",
+                        statusUiText = turnColor,
                     )
                 }
             }
@@ -288,7 +299,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
             _uiState.update {
                 it.copy(
                     feedback = PuzzleFeedback.WRONG,
-                    statusText = "Yanlış hamle ($uci). Tekrar deneyin veya ipucu alın.",
+                    statusUiText = UiText.StringResource(R.string.puzzle_wrong_move, uci),
                     failedRecordedForCurrent = true,
                 )
             }
@@ -307,18 +318,17 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
 
         if (nextIdx >= state.solutionMoves.size) {
             container.soundAndHaptics.play(SoundEvent.GAME_END)
-            val successMsg = if (state.mode == PuzzleMode.REVIEW_DECK) {
-                "Harika! Kart tekrar edildi ve aralığı güncellendi."
-            } else {
-                "Tebrikler! Bulmaca doğru çözüldü."
-            }
+            val successUiText = UiText.StringResource(
+                if (state.mode == PuzzleMode.REVIEW_DECK) R.string.puzzle_review_solved
+                else R.string.puzzle_solved
+            )
             _uiState.update {
                 it.copy(
                     boardVersion = it.boardVersion + 1,
                     moveIndex = nextIdx,
                     hintSquare = null,
                     feedback = PuzzleFeedback.SOLVED,
-                    statusText = successMsg,
+                    statusUiText = successUiText,
                 )
             }
             if (!state.failedRecordedForCurrent) {
@@ -342,10 +352,9 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                     moveIndex = nextIdx,
                     hintSquare = null,
                     feedback = PuzzleFeedback.YOUR_TURN,
-                    statusText = "Harika! Devam edin...",
+                    statusUiText = UiText.StringResource(R.string.puzzle_keep_going),
                 )
             }
-            // Auto-reply with opponent's response move.
             val replyUci = state.solutionMoves[nextIdx]
             viewModelScope.launch {
                 delay(280)
@@ -355,7 +364,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                         boardVersion = it.boardVersion + 1,
                         moveIndex = nextIdx + 1,
                         feedback = PuzzleFeedback.YOUR_TURN,
-                        statusText = "Sıra sizde — en iyi hamleyi bulun.",
+                        statusUiText = UiText.StringResource(R.string.puzzle_your_turn),
                     )
                 }
             }
@@ -369,7 +378,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
         _uiState.update {
             it.copy(
                 hintSquare = parsed.from,
-                statusText = "İpucu: Mavi karedeki taşı inceleyin.",
+                statusUiText = UiText.StringResource(R.string.puzzle_hint_blue),
             )
         }
     }
@@ -378,7 +387,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
         _uiState.update {
             it.copy(
                 feedback = PuzzleFeedback.YOUR_TURN,
-                statusText = "Tekrar deneyin — en iyi hamleyi bulun.",
+                statusUiText = UiText.StringResource(R.string.puzzle_retry_prompt),
                 hintSquare = null,
             )
         }
@@ -412,7 +421,10 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                         moveIndex = idx,
                         hintSquare = null,
                         feedback = PuzzleFeedback.SHOWED_SOLUTION,
-                        statusText = "Çözüm: ${solutionLabelMoves.joinToString(" ")}",
+                        statusUiText = UiText.StringResource(
+                            R.string.puzzle_solution_prefix,
+                            solutionLabelMoves.joinToString(" "),
+                        ),
                         failedRecordedForCurrent = true,
                     )
                 }
@@ -428,10 +440,10 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
             _uiState.update {
                 it.copy(
                     currentReviewCard = updated,
-                    statusText = if (correct) {
-                        "Doğru! Bir sonraki tekrar: ${updated.intervalDays} gün sonra."
+                    statusUiText = if (correct) {
+                        UiText.StringResource(R.string.puzzle_review_next_days, updated.intervalDays)
                     } else {
-                        "Tekrar sıfırlandı — bu kartı daha sık göreceksiniz."
+                        UiText.StringResource(R.string.puzzle_review_reset)
                     },
                 )
             }
@@ -463,7 +475,6 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                     themes = puzzle.themes,
                 )
             )
-            // Automatically save failed puzzles to the spaced repetition review deck
             if (!solved) {
                 val allMoves = puzzle.moves.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
                 if (allMoves.size >= 2) {
@@ -480,7 +491,7 @@ class PuzzleViewModel(private val container: AppContainer) : ViewModel() {
                                     fen = fenAfterSetup,
                                     solutionUci = solUci,
                                     sourceType = "PUZZLE",
-                                    label = "Bulmaca #${puzzle.id} (${puzzle.rating})",
+                                    label = "Puzzle #${puzzle.id} (${puzzle.rating})",
                                 )
                             )
                         }

@@ -2,6 +2,7 @@ package com.chesstrainer.app.ui.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chesstrainer.app.R
 import com.chesstrainer.app.audio.SoundAndHaptics
 import com.chesstrainer.app.audio.SoundEvent
 import com.chesstrainer.app.chess.ChessBoard
@@ -13,10 +14,10 @@ import com.chesstrainer.app.engine.EngineRegistry
 import com.chesstrainer.app.engine.SearchMode
 import com.chesstrainer.app.engine.UciEngineManager
 import com.chesstrainer.app.training.DrillOutcome
-import com.chesstrainer.app.training.EndgameCatalog
 import com.chesstrainer.app.training.EndgameCategory
 import com.chesstrainer.app.training.EndgameDrill
 import com.chesstrainer.app.training.EndgameEvaluator
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +36,7 @@ data class EndgameUiState(
     val isEngineThinking: Boolean = false,
     val fullMovesPlayed: Int = 0,
     val outcome: DrillOutcome = DrillOutcome.ONGOING,
-    val statusMessage: String = "",
+    val statusUiText: UiText = UiText.DynamicString(""),
 )
 
 class EndgameViewModel(
@@ -81,7 +82,10 @@ class EndgameViewModel(
                 isEngineThinking = false,
                 fullMovesPlayed = 0,
                 outcome = DrillOutcome.ONGOING,
-                statusMessage = "${drill.goal.label} hedefi — hamleni yap.",
+                statusUiText = UiText.StringResource(
+                    R.string.endgame_status_start,
+                    UiText.StringResource(drill.goal.labelRes),
+                ),
             )
         }
         viewModelScope.launch {
@@ -122,7 +126,7 @@ class EndgameViewModel(
                 boardVersion = it.boardVersion + 1,
                 fullMovesPlayed = pliesPlayed / 2,
                 outcome = DrillOutcome.ONGOING,
-                statusMessage = "Hamle geri alındı.",
+                statusUiText = UiText.StringResource(R.string.endgame_status_undone),
             )
         }
     }
@@ -166,14 +170,19 @@ class EndgameViewModel(
         val st = _state.value
         if (!engineManager.hasAnyInstalledEngine()) {
             _state.update {
-                it.copy(statusMessage = "Kurulu UCI motoru yok; serbest pratik modundasın.")
+                it.copy(statusUiText = UiText.StringResource(R.string.endgame_status_no_engine))
             }
             return
         }
 
         val fen = drill.fen
         val movesUci = st.board.moveHistory.map { it.uci }
-        _state.update { it.copy(isEngineThinking = true, statusMessage = "Motor düşünüyor...") }
+        _state.update {
+            it.copy(
+                isEngineThinking = true,
+                statusUiText = UiText.StringResource(R.string.endgame_status_thinking),
+            )
+        }
 
         engineJob?.cancel()
         engineJob = viewModelScope.launch {
@@ -187,7 +196,12 @@ class EndgameViewModel(
             )
             if (_state.value.activeDrill?.id != drill.id) return@launch
             if (best == null) {
-                _state.update { it.copy(isEngineThinking = false, statusMessage = "Motor hamle üretemedi.") }
+                _state.update {
+                    it.copy(
+                        isEngineThinking = false,
+                        statusUiText = UiText.StringResource(R.string.endgame_status_no_move),
+                    )
+                }
                 return@launch
             }
             val board = _state.value.board
@@ -210,7 +224,11 @@ class EndgameViewModel(
                         isEngineThinking = false,
                         fullMovesPlayed = fullMoves,
                         outcome = outcome,
-                        statusMessage = if (outcome == DrillOutcome.ONGOING) "Sıra sende" else it.statusMessage,
+                        statusUiText = if (outcome == DrillOutcome.ONGOING) {
+                            UiText.StringResource(R.string.endgame_status_your_turn)
+                        } else {
+                            it.statusUiText
+                        },
                     )
                 }
                 if (outcome != DrillOutcome.ONGOING) {
@@ -225,11 +243,14 @@ class EndgameViewModel(
     private fun handleOutcome(drill: EndgameDrill, outcome: DrillOutcome) {
         soundAndHaptics?.play(SoundEvent.GAME_END)
         val msg = when (outcome) {
-            DrillOutcome.COMPLETED -> "Tebrikler! '${drill.title}' alıştırmasını başardın!"
-            DrillOutcome.FAILED -> "Hedef tutturulamadı. Tekrar dene!"
-            DrillOutcome.ONGOING -> ""
+            DrillOutcome.COMPLETED -> UiText.StringResource(
+                R.string.endgame_status_completed,
+                UiText.StringResource(drill.titleRes),
+            )
+            DrillOutcome.FAILED -> UiText.StringResource(R.string.endgame_status_failed)
+            DrillOutcome.ONGOING -> UiText.DynamicString("")
         }
-        _state.update { it.copy(outcome = outcome, statusMessage = msg) }
+        _state.update { it.copy(outcome = outcome, statusUiText = msg) }
         if (outcome == DrillOutcome.COMPLETED) {
             viewModelScope.launch {
                 userDao.markEndgameCompleted(CompletedEndgameEntity(drill.id))

@@ -35,9 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chesstrainer.app.R
 import com.chesstrainer.app.training.VisionPerspective
 import com.chesstrainer.app.training.VisionScoring
 import com.chesstrainer.app.ui.components.ChessBoardView
@@ -80,12 +82,12 @@ fun VisionScreen(
                         ) {
                             Icon(Icons.Filled.GridView, contentDescription = null, tint = ChessGreen)
                             Text(
-                                text = "Koordinat / Görüş Antrenmanı",
+                                text = stringResource(R.string.vision_title),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             )
                         }
                         Text(
-                            text = "${VisionScoring.DEFAULT_DURATION_SECONDS} saniyede koordinatsız tahtada mümkün olduğunca çok doğru kareye dokun.",
+                            text = stringResource(R.string.vision_intro, VisionScoring.DEFAULT_DURATION_SECONDS),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -94,7 +96,7 @@ fun VisionScreen(
                                 FilterChip(
                                     selected = state.perspective == p,
                                     onClick = { viewModel.selectPerspective(p) },
-                                    label = { Text(p.label, fontSize = 12.sp) },
+                                    label = { Text(stringResource(p.labelRes), fontSize = 12.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = ChessGreen.copy(alpha = 0.22f),
                                         selectedLabelColor = ChessGreen,
@@ -113,7 +115,7 @@ fun VisionScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Kişisel Rekor", style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(R.string.vision_personal_best), style = MaterialTheme.typography.bodyMedium)
                                 Text(
                                     text = "${state.bestScore}",
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -126,7 +128,7 @@ fun VisionScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = ChessGreen),
                         ) {
-                            Text("30 Saniyeyi Başlat", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.vision_start_30), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -151,7 +153,7 @@ fun VisionScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "${state.remainingSeconds} sn",
+                            text = stringResource(R.string.vision_seconds_short, state.remainingSeconds),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (state.remainingSeconds <= 8) CoralError else MaterialTheme.colorScheme.onBackground,
                         )
@@ -203,14 +205,14 @@ fun VisionScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (state.flipped) "Bakış: Siyah" else "Bakış: Beyaz",
+                        text = stringResource(if (state.flipped) R.string.vision_view_black else R.string.vision_view_white),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedButton(onClick = viewModel::stopAndFinish) {
                         Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(4.dp))
-                        Text("Bitir")
+                        Text(stringResource(R.string.common_finish))
                     }
                 }
             }
@@ -227,7 +229,7 @@ fun VisionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = if (state.newRecord) "Yeni Görüş Rekoru!" else "Süre Doldu",
+                            text = stringResource(if (state.newRecord) R.string.vision_new_record else R.string.vision_time_up),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             color = if (state.newRecord) AmberWarning else MaterialTheme.colorScheme.onSurface,
                         )
@@ -237,7 +239,12 @@ fun VisionScreen(
                             color = ChessGreen,
                         )
                         Text(
-                            text = "Doğruluk: ${state.accuracyLabel} · Hata: ${state.wrongCount} · Rekor: ${state.bestScore}",
+                            text = stringResource(
+                                R.string.vision_summary_meta,
+                                state.accuracyLabel,
+                                state.wrongCount,
+                                state.bestScore,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -246,7 +253,7 @@ fun VisionScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             OutlinedButton(onClick = viewModel::returnToIdle, modifier = Modifier.weight(1f)) {
-                                Text("Geri")
+                                Text(stringResource(R.string.common_back))
                             }
                             Button(
                                 onClick = viewModel::startRun,
@@ -255,7 +262,7 @@ fun VisionScreen(
                             ) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(4.dp))
-                                Text("Tekrar")
+                                Text(stringResource(R.string.common_retry))
                             }
                         }
                     }

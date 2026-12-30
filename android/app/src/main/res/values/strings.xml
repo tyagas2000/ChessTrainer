@@ -1,3 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ChessTrainer</string>
+
+    <!-- Common -->
+    <string name="common_white">White</string>
+    <string name="common_black">Black</string>
+    <string name="common_random">Random</string>
+    <string name="common_player">Player</string>
+    <string name="common_engine">Engine</string>
+    <string name="common_all">All</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Close</string>
+    <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_refresh">Refresh</string>
+    <string name="common_back">Back</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_hint">Hint</string>
+    <string name="common_solution">Solution</string>
+    <string name="common_next">Next</string>
+    <string name="common_finish">Finish</string>
+    <string name="common_add">Add</string>
+    <string name="common_added">Added</string>
+    <string name="common_flip_board">Flip Board</string>
+    <string name="common_compact_board">Compact board</string>
+    <string name="common_full_width_board">Full-width board</string>
+    <string name="common_blindfold_enable">Enable blindfold mode</string>
+    <string name="common_blindfold_disable">Disable blindfold mode</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_play">Play</string>
+    <string name="tab_train">Train</string>
+    <string name="tab_analysis">Analysis</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_engines">Engines</string>
+
+    <!-- Training Hub Sub-Modes -->
+    <string name="hub_puzzles">Puzzles</string>
+    <string name="hub_rush">Rush</string>
+    <string name="hub_openings">Openings</string>
+    <string name="hub_endgames">Endgames</string>
+    <string name="hub_vision">Vision</string>
+    <string name="hub_review">Review</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System Default</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_en">English</string>
+
+    <!-- App & Board Themes -->
+    <string name="theme_mode_oled">OLED Black</string>
+    <string name="theme_mode_charcoal">Dark (Charcoal)</string>
+    <string name="board_theme_chess_green">Chess.com Green</string>
+    <string name="board_theme_classic_wood">Classic Wood</string>
+    <string name="board_theme_tournament_blue">Tournament Blue</string>
+    <string name="board_theme_oled_minimal">OLED Minimal</string>
+
+    <!-- Play Style & Engine Sources -->
+    <string name="play_style_balanced">Balanced</string>
+    <string name="play_style_aggressive">Aggressive</string>
+    <string name="play_style_solid">Solid</string>
+    <string name="play_style_tactical">Tactical</string>
+    <string name="engine_source_bundled">Bundled</string>
+    <string name="engine_source_oex">OEX</string>
+    <string name="engine_source_tcp">TCP</string>
+
+    <!-- Engine Descriptions & Health Messages -->
+    <string name="engine_desc_tyagas">Custom Rust + NEON NNUE v6.0 engine (Elo &amp; PlayStyle supported)</string>
+    <string name="engine_desc_stockfish">Official Stockfish C++ NNUE engine (Elo limit supported)</string>
+    <string name="engine_desc_weiss">Lightweight &amp; fast open-source C UCI engine</string>
+    <string name="engine_desc_auto_discovered">Auto-discovered local UCI engine (%1$s)</string>
+    <string name="engine_desc_oex">OEX engine (%1$s)</string>
+    <string name="engine_desc_oex_pkg">OEX engine package (%1$s)</string>
+    <string name="engine_desc_tcp">External TCP UCI engine (%1$s:%2$d)</string>
+    <string name="engine_health_missing">%1$s not found. Run the ARM64 build commands in README.md.</string>
+    <string name="engine_health_handshake_failed">UCI handshake (uci -> isready) failed.</string>
+    <string name="engine_health_ok">Engine is healthy and ready to play.</string>
+    <string name="engine_health_no_bestmove">No bestmove received during depth-8 search.</string>
+
+    <!-- Time Controls -->
+    <string name="tc_cat_bullet">Bullet</string>
+    <string name="tc_cat_blitz">Blitz</string>
+    <string name="tc_cat_rapid">Rapid</string>
+    <string name="tc_cat_custom">Custom</string>
+    <string name="tc_custom_label">Custom (%1$d+%2$d)</string>
+    <string name="tc_untimed">Untimed</string>
+    <string name="tc_1s">1 s</string>
+    <string name="tc_2s">2 s</string>
+
+    <!-- Game Statuses -->
+    <string name="status_checkmate_white">Checkmate — White wins</string>
+    <string name="status_checkmate_black">Checkmate — Black wins</string>
+    <string name="status_timeout_white">Timeout — White wins</string>
+    <string name="status_timeout_black">Timeout — Black wins</string>
+    <string name="status_stalemate">Stalemate — Draw</string>
+    <string name="status_draw_insufficient">Insufficient material — Draw</string>
+    <string name="status_draw_fifty">50-move rule — Draw</string>
+    <string name="status_draw_repetition">Threefold repetition — Draw</string>
+
+    <!-- Coach Hints & Piece Names -->
+    <string name="piece_target_queen">queen</string>
+    <string name="piece_target_rook">rook</string>
+    <string name="piece_target_bishop">bishop</string>
+    <string name="piece_target_knight">knight</string>
+    <string name="piece_target_pawn">pawn</string>
+    <string name="piece_target_king">king</string>
+    <string name="coach_hint_mate">There is a checkmate opportunity! Look at the highlighted piece.</string>
+    <string name="coach_hint_castle">Look for a move that improves king safety and brings your rook into play.</string>
+    <string name="coach_hint_promote">You have a chance to promote a pawn!</string>
+    <string name="coach_hint_check">Look for a tactical check to seize the initiative.</string>
+    <string name="coach_hint_capture_valuable">There is a winning attack on an undefended or vulnerable %1$s.</string>
+    <string name="coach_hint_capture">Look for a capture with the highlighted piece to gain material or positional advantage.</string>
+    <string name="coach_hint_knight">Your knight has a tactical opportunity or a more active square.</string>
+    <string name="coach_hint_bishop">Consider activating your bishop on a stronger diagonal.</string>
+    <string name="coach_hint_rook">Bring your rook to an open/semi-open file or a more active rank.</string>
+    <string name="coach_hint_queen">Look for a queen move that puts pressure on opponent weaknesses.</string>
+    <string name="coach_hint_king">Improve king safety or centralize your king for the endgame.</string>
+    <string name="coach_hint_pawn">Look for a pawn push that gains space or central control.</string>
+
+    <!-- Play Screen & NewGameSheet -->
+    <string name="play_no_engine_warning">No UCI engine binary found. You can play freely on the board or add a TCP engine from the Engines tab.</string>
+    <string name="play_starting_position">Starting Position</string>
+    <string name="play_new_game">New Game</string>
+    <string name="play_new_short">New</string>
+    <string name="play_setup_title">Setup New Game</string>
+    <string name="play_opponent_engine">Opponent Engine</string>
+    <string name="play_engine_missing_suffix">%1$s (Missing)</string>
+    <string name="play_engine_strength">Engine Strength (UCI_Elo)</string>
+    <string name="play_full_strength">Full Strength</string>
+    <string name="play_style_section">Play Style (PlayStyle)</string>
+    <string name="play_time_control">Time Control</string>
+    <string name="play_minutes_range">Minutes (1–180)</string>
+    <string name="play_increment_range">Increment Sec (0–120)</string>
+    <string name="play_move_time_depth">Move Time / Depth</string>
+    <string name="play_your_side">Your Side</string>
+    <string name="play_blindfold_title">Blindfold Mode</string>
+    <string name="play_blindfold_subtitle">Pieces are hidden; only squares remain visible.</string>
+    <string name="play_start_game">Start Game</string>
+    <string name="play_moves_placeholder">Moves will appear here</string>
+    <string name="play_save_game">Save Game</string>
+    <string name="play_copy_pgn">Copy PGN</string>
+    <string name="play_coach_hint">Coach Hint</string>
+    <string name="play_full_hint">Full Hint: %1$s</string>
+    <string name="play_show_arrow">Show Arrow</string>
+    <string name="play_analyze_btn">Analyze</string>
+    <string name="play_analyze_this_game">Analyze This Game</string>
+    <string name="play_choose_promotion">Choose promotion piece</string>
+    <string name="play_hint_requires_engine">An installed UCI engine is required for hints.</string>
+    <string name="play_hint_unavailable">Could not generate a hint for this position.</string>
+    <string name="play_resumed_from_analysis">Continuing from analyzed position.</string>
+    <string name="play_engine_illegal_move">Engine returned an illegal move: %1$s</string>
+    <string name="play_game_saved">Game saved to local database.</string>
+
+    <!-- Analysis Screen & Game Review -->
+    <string name="analysis_speed_fast">Fast</string>
+    <string name="analysis_speed_fast_detail">250ms / move</string>
+    <string name="analysis_speed_balanced">Balanced</string>
+    <string name="analysis_speed_balanced_detail">500ms / move</string>
+    <string name="analysis_speed_deep">Deep</string>
+    <string name="analysis_speed_deep_detail">Depth 16</string>
+    <string name="cls_book">Book</string>
+    <string name="cls_forced">Forced</string>
+    <string name="cls_brilliant">Brilliant</string>
+    <string name="cls_great">Great</string>
+    <string name="cls_best">Best</string>
+    <string name="cls_excellent">Excellent</string>
+    <string name="cls_good">Good</string>
+    <string name="cls_inaccuracy">Inaccuracy</string>
+    <string name="cls_mistake">Mistake</string>
+    <string name="cls_miss">Miss</string>
+    <string name="cls_blunder">Blunder</string>
+    <string name="analysis_title">Game Review</string>
+    <string name="analysis_subtitle">MultiPV = 2 • Opening book • Accuracy %</string>
+    <string name="analysis_review_count">Review (%1$d)</string>
+    <string name="analysis_review_deck">Review Deck</string>
+    <string name="analysis_running_title">Analyzing Game (MultiPV = 2)</string>
+    <string name="analysis_preparing">Preparing analysis...</string>
+    <string name="analysis_checking_start">Analyzing starting position...</string>
+    <string name="analysis_progress_move">Move %1$d / %2$d</string>
+    <string name="analysis_cancelled">Analysis cancelled.</string>
+    <string name="analysis_error">Analysis error: %1$s</string>
+    <string name="analysis_no_engine_warning">UCI engine binary (libtyagas.so) is not installed yet. An engine is required for deep analysis.</string>
+    <string name="analysis_no_engine_error">UCI engine binary (libtyagas.so) not found. An engine is required for analysis.</string>
+    <string name="analysis_settings">Analysis Settings</string>
+    <string name="analysis_speed_profile">Speed Profile</string>
+    <string name="analysis_auto_add_title">Auto-add mistakes to review deck</string>
+    <string name="analysis_auto_add_subtitle">Saves mistakes and blunders to your spaced-repetition deck after review.</string>
+    <string name="analysis_paste_pgn">Paste / Import PGN</string>
+    <string name="analysis_analyze_pgn">Analyze PGN</string>
+    <string name="analysis_pgn_empty">No playable moves found in this game.</string>
+    <string name="analysis_pgn_parse_error">Failed to parse PGN.</string>
+    <string name="analysis_saved_games_count">Saved Games (%1$d)</string>
+    <string name="analysis_no_saved_games">No saved games yet. Save a game in the Play tab or paste a PGN above.</string>
+    <string name="analysis_saved_game_fallback">Saved game</string>
+    <string name="analysis_white_header">White (%1$s)</string>
+    <string name="analysis_black_header">Black (%1$s)</string>
+    <string name="analysis_add_mistakes_btn">Add Mistakes to Deck (%1$d)</string>
+    <string name="analysis_variant_active">In variation</string>
+    <string name="analysis_variant_analyzing">In variation (analyzing...)</string>
+    <string name="analysis_variant_return">Return to Main Line</string>
+    <string name="analysis_variant_live_title">Live Variation Analysis (MultiPV = 2)</string>
+    <string name="analysis_variant_calculating">Engine is calculating...</string>
+    <string name="analysis_variant_hint">Play alternative moves directly on the board.</string>
+    <string name="analysis_variant_start">Variant start</string>
+    <string name="analysis_first_move">First move</string>
+    <string name="analysis_prev_move">Previous</string>
+    <string name="analysis_next_move">Next</string>
+    <string name="analysis_last_move">Last move</string>
+    <string name="analysis_play_from_here">Play from Here</string>
+    <string name="analysis_add_to_deck">Add to Deck</string>
+    <string name="analysis_start_eval_title">Starting Position (%1$s)</string>
+    <string name="analysis_start_eval_hint">Use the next button or tap a point on the eval graph to step through moves.</string>
+    <string name="analysis_eval_value">Eval: %1$s</string>
+    <string name="analysis_best_move">Best: %1$s</string>
+    <string name="analysis_deck_select_move">Select a move to add to your deck.</string>
+    <string name="analysis_deck_no_best">No recommended best move for this position.</string>
+    <string name="analysis_deck_added_one">Position added to your review deck.</string>
+    <string name="analysis_deck_no_mistakes">No mistakes or blunders found to add.</string>
+    <string name="analysis_deck_added_many">Added %1$d mistake positions to your review deck.</string>
+    <string name="analysis_deck_already_added">All mistakes are already in your review deck.</string>
+
+    <!-- Puzzles & Review Deck -->
+    <string name="puzzle_mode_puzzles">Puzzles</string>
+    <string name="puzzle_mode_review_count">My Mistakes (%1$d)</string>
+    <string name="puzzle_hub_title_puzzles">Tactical Puzzles</string>
+    <string name="puzzle_hub_title_review">Spaced Repetition Deck</string>
+    <string name="puzzle_stat_rating">Rating</string>
+    <string name="puzzle_stat_streak">Streak</string>
+    <string name="puzzle_stat_solved">Solved</string>
+    <string name="puzzle_stat_due">Due</string>
+    <string name="puzzle_stat_puzzle">Puzzle</string>
+    <string name="puzzle_range_near">Near My Rating</string>
+    <string name="puzzle_loading">Loading puzzle...</string>
+    <string name="puzzle_review_empty">Great! No due review cards left for today.</string>
+    <string name="puzzle_turn_review">%1$s to move — recall the correct move.</string>
+    <string name="puzzle_none_found">No puzzle found for this filter.</string>
+    <string name="puzzle_opponent_playing">Playing opponent\'s move...</string>
+    <string name="puzzle_wrong_move">Wrong move (%1$s). Try again or take a hint.</string>
+    <string name="puzzle_review_solved">Great! Card reviewed and interval updated.</string>
+    <string name="puzzle_solved">Congratulations! Puzzle solved.</string>
+    <string name="puzzle_keep_going">Great! Keep going...</string>
+    <string name="puzzle_your_turn">Your turn — find the best move.</string>
+    <string name="puzzle_hint_blue">Hint: Inspect the piece on the blue square.</string>
+    <string name="puzzle_retry_prompt">Try again — find the best move.</string>
+    <string name="puzzle_solution_prefix">Solution: %1$s</string>
+    <string name="puzzle_review_next_days">Correct! Next review in %1$d day(s).</string>
+    <string name="puzzle_review_reset">Interval reset — you will see this card sooner.</string>
+    <string name="puzzle_label_id">Puzzle #%1$s (%2$d)</string>
+    <string name="puzzle_source_mistake">Game Mistake</string>
+    <string name="puzzle_review_meta">%1$s • %2$s • Reps: %3$d</string>
+
+    <!-- Lichess Tactical Themes -->
+    <string name="theme_fork">Fork</string>
+    <string name="theme_pin">Pin</string>
+    <string name="theme_mate_in_1">Mate in 1</string>
+    <string name="theme_mate_in_2">Mate in 2</string>
+    <string name="theme_mate_in_3">Mate in 3</string>
+    <string name="theme_mate">Checkmate</string>
+    <string name="theme_endgame">Endgame</string>
+    <string name="theme_sacrifice">Sacrifice</string>
+    <string name="theme_skewer">Skewer</string>
+    <string name="theme_discovered_attack">Discovered Attack</string>
+    <string name="theme_back_rank_mate">Back Rank Mate</string>
+    <string name="theme_deflection">Deflection</string>
+    <string name="theme_hanging_piece">Hanging Piece</string>
+    <string name="theme_middlegame">Middlegame</string>
+    <string name="theme_opening">Opening</string>
+    <string name="theme_short">Short Tactic</string>
+    <string name="theme_long">Long Tactic</string>
+    <string name="theme_advantage">Advantage</string>
+    <string name="theme_crushing">Crushing</string>
+
+    <!-- Puzzle Rush -->
+    <string name="rush_title">Puzzle Rush / Storm</string>
+    <string name="rush_intro">A fast tactical sprint starting around 800 rating and getting tougher after every solve. You have 3 lives!</string>
+    <string name="rush_mode_3m">3 Minutes</string>
+    <string name="rush_mode_3m_short">3 min</string>
+    <string name="rush_mode_5m">5 Minutes</string>
+    <string name="rush_mode_5m_short">5 min</string>
+    <string name="rush_mode_survival">Survival</string>
+    <string name="rush_mode_survival_short">Untimed</string>
+    <string name="rush_start_mode">Start %1$s</string>
+    <string name="rush_score">Score: %1$d</string>
+    <string name="rush_streak_rating">Streak %1$d · #%2$d</string>
+    <string name="rush_end_run">End Run</string>
+    <string name="rush_new_record">New Personal Best!</string>
+    <string name="rush_complete">Run Complete</string>
+    <string name="rush_summary_meta">Mode: %1$s · Best Streak: %2$d · Best: %3$d</string>
+    <string name="rush_missed_added">%1$d puzzles added to Review Deck</string>
+    <string name="rush_add_missed">Add %1$d Missed Puzzles to Review</string>
+    <string name="rush_modes">Modes</string>
+    <string name="rush_play_again">Play Again</string>
+    <string name="rush_go_prompt">Go! Find the best move.</string>
+    <string name="rush_white_to_move">White to move</string>
+    <string name="rush_black_to_move">Black to move</string>
+    <string name="rush_wrong_answer">Wrong! Best was: %1$s</string>
+    <string name="rush_great_plus_one">Great! +1</string>
+    <string name="rush_continue">Keep going...</string>
+
+    <!-- Opening Repertoire -->
+    <string name="rep_tab_study">Study</string>
+    <string name="rep_tab_lines">My Lines</string>
+    <string name="rep_tab_add">Add</string>
+    <string name="rep_empty_title">Your Opening Repertoire is Empty</string>
+    <string name="rep_empty_desc">Add 9 popular starter lines in one tap and drill them with SM-2 spaced repetition.</string>
+    <string name="rep_add_starters">Add Starter Packs</string>
+    <string name="rep_add_custom">Add Custom Line</string>
+    <string name="rep_move_progress">%1$s · Move %2$d/%3$d</string>
+    <string name="rep_restart">Restart</string>
+    <string name="rep_next_line">Next Line</string>
+    <string name="rep_saved_lines">Saved Lines (%1$d)</string>
+    <string name="rep_due_badge">Due</string>
+    <string name="rep_line_meta">%1$s · %2$s · Interval: %3$dd</string>
+    <string name="rep_starters_title">Starter Packs</string>
+    <string name="rep_add_all">Add All</string>
+    <string name="rep_search_eco">Search ECO or opening name (e.g. C50, Sicilian)</string>
+    <string name="rep_line_name">Line name</string>
+    <string name="rep_eco_label">ECO</string>
+    <string name="rep_pgn_uci_label">PGN or UCI moves</string>
+    <string name="rep_record_hint">Or play moves on the board to record:</string>
+    <string name="rep_save_line">Save Line</string>
+    <string name="rep_no_lines">No saved opening lines yet. You can add the starter packs.</string>
+    <string name="rep_your_turn">Your turn: %1$s</string>
+    <string name="rep_opponent_playing">Opponent is playing...</string>
+    <string name="rep_play_continuation">Play the continuation move</string>
+    <string name="rep_retry_expected">Try again! Expected move: %1$s</string>
+    <string name="rep_correct">Correct!</string>
+    <string name="rep_completed_clean">Flawless! Next review in %1$d day(s).</string>
+    <string name="rep_completed_mistakes">Line finished. Because of mistakes it will be reviewed sooner.</string>
+    <string name="rep_selected_opening">Opening selected: %1$s %2$s</string>
+    <string name="rep_error_name_required">Please enter a line name.</string>
+    <string name="rep_error_moves_required">Please enter PGN/UCI or play moves on the board.</string>
+    <string name="rep_error_parse_moves">Could not parse moves. Enter valid PGN or UCI.</string>
+    <string name="rep_saved_msg">Saved: %1$s</string>
+
+    <!-- Starter Repertoire Presets -->
+    <string name="preset_italian_name">Italian Game (Giuoco Piano)</string>
+    <string name="preset_italian_desc">Classical central control and rapid king safety.</string>
+    <string name="preset_ruy_lopez_name">Spanish / Ruy Lopez</string>
+    <string name="preset_ruy_lopez_desc">Long-term pressure on e5 and flexible development.</string>
+    <string name="preset_qgd_name">Queen\'s Gambit Declined</string>
+    <string name="preset_qgd_desc">Solid positional main line for d4 players.</string>
+    <string name="preset_london_name">London System</string>
+    <string name="preset_london_desc">Reliable bishop-pyramid setup against any defense.</string>
+    <string name="preset_najdorf_name">Sicilian Najdorf</string>
+    <string name="preset_najdorf_desc">Sharp counterplay with b5 and e5 ideas.</string>
+    <string name="preset_dragon_name">Sicilian Dragon</string>
+    <string name="preset_dragon_desc">Powerful fianchetto pressure on the long diagonal.</string>
+    <string name="preset_french_name">French Defense (Advance)</string>
+    <string name="preset_french_desc">c5 counterattack against the d4 pawn chain.</string>
+    <string name="preset_caro_kann_name">Caro-Kann Defense</string>
+    <string name="preset_caro_kann_desc">Solid pawn structure with an active c8 bishop.</string>
+    <string name="preset_kid_name">King\'s Indian Defense</string>
+    <string name="preset_kid_desc">Dynamic kingside attacking setup against d4.</string>
+
+    <!-- Endgame Workshop -->
+    <string name="endgame_title">Endgame Workshop</string>
+    <string name="endgame_goal_win">Win</string>
+    <string name="endgame_goal_draw">Hold Draw</string>
+    <string name="endgame_goal_label">Goal: %1$s</string>
+    <string name="endgame_cat_basic_mates">Basic Mates</string>
+    <string name="endgame_cat_pawn">Pawn Endgames</string>
+    <string name="endgame_cat_rook">Rook Endgames</string>
+    <string name="endgame_cat_minor_queen">Minor Piece / Queen</string>
+    <string name="endgame_back_list">Back to list</string>
+    <string name="endgame_theory_hint">Theory hint</string>
+    <string name="endgame_moves_progress">%1$d/%2$d moves</string>
+    <string name="endgame_completed_badge">Completed</string>
+    <string name="endgame_status_start">%1$s goal — make your move.</string>
+    <string name="endgame_status_undone">Move undone.</string>
+    <string name="endgame_status_no_engine">No UCI engine installed; practicing in free mode.</string>
+    <string name="endgame_status_thinking">Engine is thinking...</string>
+    <string name="endgame_status_no_move">Engine failed to produce a move.</string>
+    <string name="endgame_status_your_turn">Your turn</string>
+    <string name="endgame_status_completed">Congratulations! You completed \'%1$s\'!</string>
+    <string name="endgame_status_failed">Objective missed. Try again!</string>
+
+    <!-- 14 Endgame Drills -->
+    <string name="eg_kq_title">Queen &amp; King Mate</string>
+    <string name="eg_kq_hint">Box the enemy king toward the edge with your queen, then bring your king closer. Avoid stalemate!</string>
+    <string name="eg_kr_title">Rook &amp; King Mate</string>
+    <string name="eg_kr_hint">Use the box method: cut off the king with your rook, take the opposition, and mate on the edge.</string>
+    <string name="eg_kbb_title">Two Bishops Mate</string>
+    <string name="eg_kbb_hint">Walk the bishops side by side as a diagonal barrier and drive the enemy king to any corner.</string>
+    <string name="eg_kbn_title">Bishop &amp; Knight Mate</string>
+    <string name="eg_kbn_hint">Mate is only possible in a corner matching the bishop\'s color (here light squares a8 or h1).</string>
+    <string name="eg_opp_title">Opposition</string>
+    <string name="eg_opp_hint">Bring your king in front of the pawn and take direct opposition to clear the promotion path.</string>
+    <string name="eg_key_title">Key Squares</string>
+    <string name="eg_key_hint">Do not push the pawn early! First reach the key squares on the 4th rank (d4, e4, f4) with your king.</string>
+    <string name="eg_square_title">Rule of the Square</string>
+    <string name="eg_square_hint">Play e6 to keep the black king outside the pawn\'s square and race to promote.</string>
+    <string name="eg_passer_title">Outside Passed Pawn</string>
+    <string name="eg_passer_hint">Use the a-pawn as a decoy to pull the black king away, then collect the kingside pawns.</string>
+    <string name="eg_lucena_title">Lucena Bridge</string>
+    <string name="eg_lucena_hint">Build a bridge by lifting your rook to the 4th rank (Rd4); shield your king from checks once it steps out.</string>
+    <string name="eg_philidor_title">Philidor Defense</string>
+    <string name="eg_philidor_hint">Hold the 6th rank with your rook! If White pushes e6, drop immediately to the 1st rank and check from behind.</string>
+    <string name="eg_vancura_title">Vancura Defense</string>
+    <string name="eg_vancura_hint">Attack the a6 pawn from the side and distract White\'s king with lateral checks when it tries to defend.</string>
+    <string name="eg_qvsp_title">Queen vs 7th-Rank Pawn</string>
+    <string name="eg_qvsp_hint">Use zigzag checks to force the black king in front of the pawn (e1), gaining a tempo to step your king closer.</string>
+    <string name="eg_wrong_b_title">Wrong-Colored Bishop Draw</string>
+    <string name="eg_wrong_b_hint">Stay glued to the h8 corner! Because the bishop does not control the promotion corner, your king cannot be driven out.</string>
+    <string name="eg_opp_b_title">Opposite-Colored Bishops</string>
+    <string name="eg_opp_b_hint">Blockade on the dark squares (d6/e7) in front of the passed pawn; White\'s light-squared bishop cannot contest them.</string>
+
+    <!-- Coordinate Vision -->
+    <string name="vision_title">Coordinate / Vision Trainer</string>
+    <string name="vision_intro">Tap as many target squares as possible on a coordinate-less board in %1$d seconds.</string>
+    <string name="vision_perspective_white">White</string>
+    <string name="vision_perspective_black">Black</string>
+    <string name="vision_perspective_random">Random</string>
+    <string name="vision_personal_best">Personal Best</string>
+    <string name="vision_start_30">Start 30 Seconds</string>
+    <string name="vision_seconds_short">%1$d s</string>
+    <string name="vision_view_white">View: White</string>
+    <string name="vision_view_black">View: Black</string>
+    <string name="vision_new_record">New Vision Record!</string>
+    <string name="vision_time_up">Time\'s Up</string>
+    <string name="vision_summary_meta">Accuracy: %1$s · Errors: %2$d · Best: %3$d</string>
+
+    <!-- Stats Screen -->
+    <string name="stats_title">Statistics &amp; Progress</string>
+    <string name="stats_puzzle_elo">Puzzle Elo</string>
+    <string name="stats_best_streak">Best streak: %1$d</string>
+    <string name="stats_puzzles_solved">Puzzles Solved</string>
+    <string name="stats_failed">Failed: %1$d</string>
+    <string name="stats_avg_accuracy">Avg. Accuracy</string>
+    <string name="stats_reviews_count">%1$d reviews</string>
+    <string name="stats_saved_games">Saved Games</string>
+    <string name="stats_due_cards">Due cards: %1$d</string>
+    <string name="stats_weak_themes">Weak Tactical Themes</string>
+    <string name="stats_weak_empty">Not enough puzzle data yet. Solve puzzles to see your weakest themes here.</string>
+    <string name="stats_theme_progress">%1$d/%2$d correct (%3$s)</string>
+    <string name="stats_practice_theme">Practice Theme</string>
+    <string name="stats_accuracy_trend">Recent Games Accuracy Trend</string>
+    <string name="stats_trend_empty">No analyzed games yet. Review a game in the Analysis tab to see your trend chart here.</string>
+    <string name="stats_oldest_count">Oldest (%1$d games)</string>
+    <string name="stats_latest_value">Latest: %1$s</string>
+
+    <!-- Engines & Settings Screen -->
+    <string name="engines_data_pack_title">Offline Data Pack</string>
+    <string name="engines_data_pack_desc">%1$d puzzles • %2$d ECO openings loaded from local SQLite database.</string>
+    <string name="engines_appearance_title">Appearance</string>
+    <string name="engines_board_theme_label">Board Theme</string>
+    <string name="engines_sound_effects">Sound Effects</string>
+    <string name="engines_haptics">Haptic Feedback</string>
+    <string name="engines_eval_bar_play">Eval Bar in Play</string>
+    <string name="engines_eval_bar_play_desc">Shows the evaluation bar during untimed training games.</string>
+    <string name="engines_mobile_settings_title">Mobile Engine Settings</string>
+    <string name="engines_threads_label">Threads: %1$d</string>
+    <string name="engines_threads_hint">2 is recommended for battery and thermal balance.</string>
+    <string name="engines_hash_label">Memory (Hash): %1$d MB</string>
+    <string name="engines_uci_header">UCI Engines (%1$d)</string>
+    <string name="engines_add_external">Add External Engine</string>
+    <string name="engines_delete_desc">Delete Engine</string>
+    <string name="engines_installed_desc">Installed</string>
+    <string name="engines_missing_desc">Missing</string>
+    <string name="engines_missing_note">Missing: %1$s must be placed in app/src/main/jniLibs/arm64-v8a/ (see NDK instructions in README.md).</string>
+    <string name="engines_testing">Testing (d8)...</string>
+    <string name="engines_health_test">UCI Health Test</string>
+    <string name="engines_health_stats">Speed: %1$d kN/s • Time: %2$d ms</string>
+    <string name="engines_tcp_dialog_title">Add External TCP UCI Engine</string>
+    <string name="engines_tcp_dialog_hint">Termux example:\nsocat TCP-LISTEN:9000,reuseaddr,fork EXEC:./engine</string>
+    <string name="engines_tcp_name_label">Engine Name</string>
+    <string name="engines_tcp_name_placeholder">e.g. Berserk Termux</string>
+    <string name="engines_tcp_host_label">Host / IP</string>
+    <string name="engines_tcp_port_label">Port (1–65535)</string>
 </resources>

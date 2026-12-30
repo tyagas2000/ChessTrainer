@@ -1,7 +1,9 @@
 package com.chesstrainer.app.ui.training
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chesstrainer.app.R
 import com.chesstrainer.app.audio.SoundAndHaptics
 import com.chesstrainer.app.audio.SoundEvent
 import com.chesstrainer.app.chess.ChessBoard
@@ -16,6 +18,7 @@ import com.chesstrainer.app.training.RepertoirePresets
 import com.chesstrainer.app.training.RepertoireSm2
 import com.chesstrainer.app.training.StarterRepertoirePreset
 import com.chesstrainer.app.ui.components.BoardArrow
+import com.chesstrainer.app.ui.i18n.UiText
 import com.chesstrainer.app.ui.theme.ChessGreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,10 +27,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class RepertoireTab(val label: String) {
-    STUDY("Çalış"),
-    LINES("Hatlarım"),
-    ADD("Ekle"),
+enum class RepertoireTab(@param:StringRes val labelRes: Int) {
+    STUDY(R.string.rep_tab_study),
+    LINES(R.string.rep_tab_lines),
+    ADD(R.string.rep_tab_add),
 }
 
 data class RepertoireUiState(
@@ -44,7 +47,7 @@ data class RepertoireUiState(
     val studyCompleted: Boolean = false,
     val studyWaitingOpponent: Boolean = false,
     val studyHintArrow: BoardArrow? = null,
-    val studyFeedback: String = "",
+    val studyFeedbackUiText: UiText = UiText.DynamicString(""),
     val studyFeedbackIsError: Boolean = false,
     // Add line state
     val ecoQuery: String = "",
@@ -55,7 +58,7 @@ data class RepertoireUiState(
     val draftText: String = "",
     val recordBoard: ChessBoard = ChessBoard.startpos(),
     val recordBoardVersion: Int = 0,
-    val addMessage: String = "",
+    val addMessageUiText: UiText = UiText.DynamicString(""),
     val addIsError: Boolean = false,
 ) {
     val studyPlayerSide: PieceColor
@@ -85,15 +88,16 @@ class RepertoireViewModel(
     }
 
     fun selectTab(tab: RepertoireTab) {
-        _state.update { it.copy(activeTab = tab, addMessage = "", addIsError = false) }
+        _state.update { it.copy(activeTab = tab, addMessageUiText = UiText.DynamicString(""), addIsError = false) }
     }
 
-    fun addStarterPack(preset: StarterRepertoirePreset) {
+    fun addStarterPack(preset: StarterRepertoirePreset, localizedName: String) {
         viewModelScope.launch {
-            val exists = userDao.findRepertoireLine(preset.name, preset.side, preset.uciMoves)
+            val exists = userDao.findRepertoireLine(localizedName, preset.side, preset.uciMoves)
             if (exists == null) {
-                val id = userDao.insertRepertoireLine(RepertoirePresets.toEntity(preset))
-                val inserted = RepertoirePresets.toEntity(preset).copy(id = id)
+                val entity = RepertoirePresets.toEntity(preset, localizedName = localizedName)
+                val id = userDao.insertRepertoireLine(entity)
+                val inserted = entity.copy(id = id)
                 if (_state.value.activeLine == null) {
                     startLine(inserted, switchToStudy = true)
                 }
@@ -101,13 +105,14 @@ class RepertoireViewModel(
         }
     }
 
-    fun addAllStarters() {
+    fun addAllStarters(localizedNamesById: Map<String, String>) {
         viewModelScope.launch {
             var firstInserted: RepertoireLineEntity? = null
             for (preset in RepertoirePresets.STARTERS) {
-                val exists = userDao.findRepertoireLine(preset.name, preset.side, preset.uciMoves)
+                val name = localizedNamesById[preset.id] ?: preset.id
+                val exists = userDao.findRepertoireLine(name, preset.side, preset.uciMoves)
                 if (exists == null) {
-                    val entity = RepertoirePresets.toEntity(preset)
+                    val entity = RepertoirePresets.toEntity(preset, localizedName = name)
                     val id = userDao.insertRepertoireLine(entity)
                     if (firstInserted == null) firstInserted = entity.copy(id = id)
                 }
@@ -122,7 +127,13 @@ class RepertoireViewModel(
         viewModelScope.launch {
             userDao.deleteRepertoireLine(line)
             if (_state.value.activeLine?.id == line.id) {
-                _state.update { it.copy(activeLine = null, studyCompleted = false, studyFeedback = "") }
+                _state.update {
+                    it.copy(
+                        activeLine = null,
+                        studyCompleted = false,
+                        studyFeedbackUiText = UiText.DynamicString(""),
+                    )
+                }
             }
         }
     }
@@ -138,7 +149,7 @@ class RepertoireViewModel(
                 _state.update {
                     it.copy(
                         activeLine = null,
-                        studyFeedback = "Henüz kayıtlı açılış hattı yok. Başlangıç paketlerini ekleyebilirsin.",
+                        studyFeedbackUiText = UiText.StringResource(R.string.rep_no_lines),
                         studyFeedbackIsError = false,
                     )
                 }
@@ -161,7 +172,7 @@ class RepertoireViewModel(
                 studyCompleted = false,
                 studyWaitingOpponent = false,
                 studyHintArrow = null,
-                studyFeedback = "Sıra sende: ${line.name}",
+                studyFeedbackUiText = UiText.StringResource(R.string.rep_your_turn, line.name),
                 studyFeedbackIsError = false,
             )
         }
@@ -179,7 +190,12 @@ class RepertoireViewModel(
         val board = st.studyBoard
         if (board.sideToMove != st.studyPlayerSide) {
             val oppUci = st.studyMoves[st.studyMoveIndex]
-            _state.update { it.copy(studyWaitingOpponent = true, studyFeedback = "Rakip oynuyor...") }
+            _state.update {
+                it.copy(
+                    studyWaitingOpponent = true,
+                    studyFeedbackUiText = UiText.StringResource(R.string.rep_opponent_playing),
+                )
+            }
             viewModelScope.launch {
                 delay(320L)
                 if (_state.value.activeLine?.id != line.id) return@launch
@@ -203,7 +219,11 @@ class RepertoireViewModel(
                         studyMoveIndex = nextIdx,
                         studyWaitingOpponent = false,
                         studyHintArrow = null,
-                        studyFeedback = if (nextIdx >= it.studyMoves.size) "" else "Doğru devam hamlesini oyna",
+                        studyFeedbackUiText = if (nextIdx >= it.studyMoves.size) {
+                            UiText.DynamicString("")
+                        } else {
+                            UiText.StringResource(R.string.rep_play_continuation)
+                        },
                         studyFeedbackIsError = false,
                     )
                 }
@@ -229,7 +249,7 @@ class RepertoireViewModel(
                 it.copy(
                     studyCleanRun = false,
                     studyHintArrow = expectedMove?.let { m -> BoardArrow(m.from, m.to, ChessGreen) },
-                    studyFeedback = "Tekrar dene! Beklenen hamle: $san",
+                    studyFeedbackUiText = UiText.StringResource(R.string.rep_retry_expected, san),
                     studyFeedbackIsError = true,
                 )
             }
@@ -250,7 +270,7 @@ class RepertoireViewModel(
                 studyBoardVersion = it.studyBoardVersion + 1,
                 studyMoveIndex = nextIdx,
                 studyHintArrow = null,
-                studyFeedback = "Doğru!",
+                studyFeedbackUiText = UiText.StringResource(R.string.rep_correct),
                 studyFeedbackIsError = false,
             )
         }
@@ -270,10 +290,10 @@ class RepertoireViewModel(
                 studyCompleted = true,
                 studyWaitingOpponent = false,
                 studyHintArrow = null,
-                studyFeedback = if (cleanRun) {
-                    "Kusursuz! Sonraki tekrar: ${updated.intervalDays} gün sonra."
+                studyFeedbackUiText = if (cleanRun) {
+                    UiText.StringResource(R.string.rep_completed_clean, updated.intervalDays)
                 } else {
-                    "Hat tamamlandı. Hata yapıldığı için yakında tekrar edilecek."
+                    UiText.StringResource(R.string.rep_completed_mistakes)
                 },
                 studyFeedbackIsError = false,
             )
@@ -282,8 +302,6 @@ class RepertoireViewModel(
             userDao.updateRepertoireLine(updated)
         }
     }
-
-    // --- Add custom line ---
 
     fun updateEcoQuery(q: String) {
         _state.update { it.copy(ecoQuery = q) }
@@ -312,7 +330,7 @@ class RepertoireViewModel(
                 recordBoard = board,
                 recordBoardVersion = it.recordBoardVersion + 1,
                 ecoResults = emptyList(),
-                addMessage = "Açılış seçildi: ${opening.eco} ${opening.name}",
+                addMessageUiText = UiText.StringResource(R.string.rep_selected_opening, opening.eco, opening.name),
                 addIsError = false,
             )
         }
@@ -331,7 +349,7 @@ class RepertoireViewModel(
             it.copy(
                 recordBoardVersion = it.recordBoardVersion + 1,
                 draftText = uciList,
-                addMessage = "",
+                addMessageUiText = UiText.DynamicString(""),
                 addIsError = false,
             )
         }
@@ -365,17 +383,32 @@ class RepertoireViewModel(
         val name = st.draftName.trim()
         val rawMoves = st.draftText.trim()
         if (name.isEmpty()) {
-            _state.update { it.copy(addMessage = "Lütfen bir hat adı gir.", addIsError = true) }
+            _state.update {
+                it.copy(
+                    addMessageUiText = UiText.StringResource(R.string.rep_error_name_required),
+                    addIsError = true,
+                )
+            }
             return
         }
         if (rawMoves.isEmpty()) {
-            _state.update { it.copy(addMessage = "Lütfen PGN/UCI gir veya tahtada hamle oyna.", addIsError = true) }
+            _state.update {
+                it.copy(
+                    addMessageUiText = UiText.StringResource(R.string.rep_error_moves_required),
+                    addIsError = true,
+                )
+            }
             return
         }
 
         val parsedUci: List<String>? = parseFlexibleMoves(rawMoves)
         if (parsedUci.isNullOrEmpty()) {
-            _state.update { it.copy(addMessage = "Hamleler ayrıştırılamadı. Geçerli PGN veya UCI gir.", addIsError = true) }
+            _state.update {
+                it.copy(
+                    addMessageUiText = UiText.StringResource(R.string.rep_error_parse_moves),
+                    addIsError = true,
+                )
+            }
             return
         }
 
@@ -397,7 +430,7 @@ class RepertoireViewModel(
                     draftText = "",
                     recordBoard = ChessBoard.startpos(),
                     recordBoardVersion = it.recordBoardVersion + 1,
-                    addMessage = "Kaydedildi: ${saved.name}",
+                    addMessageUiText = UiText.StringResource(R.string.rep_saved_msg, saved.name),
                     addIsError = false,
                 )
             }

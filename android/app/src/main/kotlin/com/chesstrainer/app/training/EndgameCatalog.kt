@@ -1,28 +1,30 @@
 package com.chesstrainer.app.training
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.GameStatus
 import com.chesstrainer.app.chess.PieceColor
 
-enum class EndgameGoal(val label: String) {
-    WIN("Kazan"),
-    DRAW("Berabere Tut"),
+enum class EndgameGoal(@param:StringRes val labelRes: Int) {
+    WIN(R.string.endgame_goal_win),
+    DRAW(R.string.endgame_goal_draw),
 }
 
-enum class EndgameCategory(val label: String) {
-    BASIC_MATES("Temel Matlar"),
-    PAWN("Piyon Oyunsonları"),
-    ROOK("Kale Oyunsonları"),
-    MINOR_AND_QUEEN("Hafif Taş / Vezir"),
+enum class EndgameCategory(@param:StringRes val labelRes: Int) {
+    BASIC_MATES(R.string.endgame_cat_basic_mates),
+    PAWN(R.string.endgame_cat_pawn),
+    ROOK(R.string.endgame_cat_rook),
+    MINOR_AND_QUEEN(R.string.endgame_cat_minor_queen),
 }
 
 data class EndgameDrill(
     val id: String,
-    val title: String,
+    @param:StringRes val titleRes: Int,
     val category: EndgameCategory,
     val goal: EndgameGoal,
     val fen: String,
     val playerSide: PieceColor,
-    val hint: String,
+    @param:StringRes val hintRes: Int,
     val drawHoldFullMoves: Int = 20,
 )
 
@@ -34,141 +36,141 @@ enum class DrillOutcome {
 
 object EndgameCatalog {
     val DRILLS: List<EndgameDrill> = listOf(
-        // Temel Matlar
+        // Basic Mates
         EndgameDrill(
             id = "mate_kq_k",
-            title = "Vezir ve Şah Matı",
+            titleRes = R.string.eg_kq_title,
             category = EndgameCategory.BASIC_MATES,
             goal = EndgameGoal.WIN,
             fen = "4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Vezirle rakip şahı kenara sıkıştır, ardından kendi şahını yaklaştır. Pat vermemeye dikkat et!",
+            hintRes = R.string.eg_kq_hint,
         ),
         EndgameDrill(
             id = "mate_kr_k",
-            title = "Kale ve Şah Matı",
+            titleRes = R.string.eg_kr_title,
             category = EndgameCategory.BASIC_MATES,
             goal = EndgameGoal.WIN,
             fen = "4k3/8/8/8/8/8/3R4/4K3 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Kutu yöntemini kullan: Kale ile şahın alanını daralt, şahını omuzlaşmaya getirip kenarda mat et.",
+            hintRes = R.string.eg_kr_hint,
         ),
         EndgameDrill(
             id = "mate_kbb_k",
-            title = "Çift Fil Matı",
+            titleRes = R.string.eg_kbb_title,
             category = EndgameCategory.BASIC_MATES,
             goal = EndgameGoal.WIN,
             fen = "4k3/8/8/8/8/8/2BB4/4K3 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "İki fil yan yana çapraz bariyer kurar; rakip şahı tahtanın herhangi bir köşesine sürükle.",
+            hintRes = R.string.eg_kbb_hint,
         ),
         EndgameDrill(
             id = "mate_kbn_k",
-            title = "Fil ve At Matı",
+            titleRes = R.string.eg_kbn_title,
             category = EndgameCategory.BASIC_MATES,
             goal = EndgameGoal.WIN,
             fen = "7k/8/5K2/8/4B3/4N3/8/8 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Mat yalnızca filin rengindeki köşelerde olur (burada açık renkli a8 veya h1).",
+            hintRes = R.string.eg_kbn_hint,
         ),
 
-        // Piyon Oyunsonları
+        // Pawn Endgames
         EndgameDrill(
             id = "pawn_opposition",
-            title = "Omuzlaşma (Opposition)",
+            titleRes = R.string.eg_opp_title,
             category = EndgameCategory.PAWN,
             goal = EndgameGoal.WIN,
             fen = "4k3/8/8/8/4P3/4K3/8/8 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Şahını piyonun önüne çıkarıp doğrudan omuzlaşmayı alarak vezir çıkış yolunu aç.",
+            hintRes = R.string.eg_opp_hint,
         ),
         EndgameDrill(
             id = "pawn_key_squares",
-            title = "Anahtar Kareler",
+            titleRes = R.string.eg_key_title,
             category = EndgameCategory.PAWN,
             goal = EndgameGoal.WIN,
             fen = "4k3/8/8/8/8/4K3/4P3/8 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Piyonu erken sürme! Önce şahınla 4. yataydaki anahtar karelere (d4, e4, f4) ulaş.",
+            hintRes = R.string.eg_key_hint,
         ),
         EndgameDrill(
             id = "pawn_rule_of_square",
-            title = "Kare Kuralı",
+            titleRes = R.string.eg_square_title,
             category = EndgameCategory.PAWN,
             goal = EndgameGoal.WIN,
             fen = "8/8/8/k3P3/8/8/8/K7 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "e6 hamlesiyle siyah şahı piyonun karesinin dışında bırak ve vezire koş.",
+            hintRes = R.string.eg_square_hint,
         ),
         EndgameDrill(
             id = "pawn_outside_passer",
-            title = "Uzak Geçer Piyon",
+            titleRes = R.string.eg_passer_title,
             category = EndgameCategory.PAWN,
             goal = EndgameGoal.WIN,
             fen = "8/5pp1/8/3k4/P2P4/4K1PP/8/8 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "a-piyonunu yem olarak kullanarak siyah şahı uzaklaştır ve şah kanadındaki piyonları topla.",
+            hintRes = R.string.eg_passer_hint,
         ),
 
-        // Kale Oyunsonları
+        // Rook Endgames
         EndgameDrill(
             id = "rook_lucena",
-            title = "Lucena Köprüsü",
+            titleRes = R.string.eg_lucena_title,
             category = EndgameCategory.ROOK,
             goal = EndgameGoal.WIN,
             fen = "4K3/4P1k1/8/8/8/8/r7/3R4 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Kaleni 4. yataya (Rd4) yerleştirerek köprü kur; şahın ilerleyince kalenle şahları kapat.",
+            hintRes = R.string.eg_lucena_hint,
         ),
         EndgameDrill(
             id = "rook_philidor",
-            title = "Philidor Savunması",
+            titleRes = R.string.eg_philidor_title,
             category = EndgameCategory.ROOK,
             goal = EndgameGoal.DRAW,
             fen = "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
             playerSide = PieceColor.BLACK,
-            hint = "Kalenle 6. yatayı tut! Beyaz piyon e6 sürerse kaleni hemen 1. yataya indirip arkadan şah çek.",
+            hintRes = R.string.eg_philidor_hint,
             drawHoldFullMoves = 20,
         ),
         EndgameDrill(
             id = "rook_vancura",
-            title = "Vancura Savunması",
+            titleRes = R.string.eg_vancura_title,
             category = EndgameCategory.ROOK,
             goal = EndgameGoal.DRAW,
             fen = "6k1/7R/P4r2/1K6/8/8/8/8 b - - 0 1",
             playerSide = PieceColor.BLACK,
-            hint = "a6 piyonuna yandan saldır ve beyaz şah piyonu korumaya yaklaşırken yan şahlarla oyala.",
+            hintRes = R.string.eg_vancura_hint,
             drawHoldFullMoves = 20,
         ),
 
-        // Hafif Taş / Vezir
+        // Minor Piece / Queen
         EndgameDrill(
             id = "qvsp_7th_rank",
-            title = "Vezir vs 7. Yatay Piyonu",
+            titleRes = R.string.eg_qvsp_title,
             category = EndgameCategory.MINOR_AND_QUEEN,
             goal = EndgameGoal.WIN,
             fen = "8/8/5K2/8/Q7/8/3kp3/8 w - - 0 1",
             playerSide = PieceColor.WHITE,
-            hint = "Zikzak şahlarla siyah şahı piyonun önüne (e1) zorla; o tempoda kendi şahını bir adım yaklaştır.",
+            hintRes = R.string.eg_qvsp_hint,
         ),
         EndgameDrill(
             id = "wrong_colored_bishop",
-            title = "Yanlış Renkli Fil Beraberliği",
+            titleRes = R.string.eg_wrong_b_title,
             category = EndgameCategory.MINOR_AND_QUEEN,
             goal = EndgameGoal.DRAW,
             fen = "7k/8/8/5K1P/8/8/4B3/8 b - - 0 1",
             playerSide = PieceColor.BLACK,
-            hint = "h8 köşesine yapış! Filin rengi çıkış karesiyle uyuşmadığı için şahın oradan çıkarılamaz.",
+            hintRes = R.string.eg_wrong_b_hint,
             drawHoldFullMoves = 20,
         ),
         EndgameDrill(
             id = "opposite_colored_bishops",
-            title = "Ters Renkli Filler",
+            titleRes = R.string.eg_opp_b_title,
             category = EndgameCategory.MINOR_AND_QUEEN,
             goal = EndgameGoal.DRAW,
             fen = "8/3k4/3b4/3P1K2/2B5/8/8/8 b - - 0 1",
             playerSide = PieceColor.BLACK,
-            hint = "d6/e7 karelerinde geçer piyonun önündeki koyu kareleri bloke et; beyaz fil bu kareleri kontrol edemez.",
+            hintRes = R.string.eg_opp_b_hint,
             drawHoldFullMoves = 20,
         ),
     )
@@ -179,11 +181,6 @@ object EndgameCatalog {
 object EndgameEvaluator {
     /**
      * Evaluates whether the player has achieved or failed the drill objective.
-     *
-     * @param drill Active endgame drill definition.
-     * @param status Current board game status.
-     * @param fullMovesPlayed Number of full moves completed since drill start.
-     * @param latestEngineMateFromPlayer Mate score from the player's perspective (positive = player mates).
      */
     fun evaluate(
         drill: EndgameDrill,
@@ -204,7 +201,7 @@ object EndgameEvaluator {
                 -> DrillOutcome.FAILED
                 GameStatus.Ongoing -> {
                     if (latestEngineMateFromPlayer != null && latestEngineMateFromPlayer in 1..2) {
-                        DrillOutcome.ONGOING // Let user actually deliver the mate in 1-2
+                        DrillOutcome.ONGOING
                     } else if (latestEngineMateFromPlayer != null && latestEngineMateFromPlayer <= -1) {
                         DrillOutcome.FAILED
                     } else {

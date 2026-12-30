@@ -52,11 +52,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.AnalysisSpeed
 import com.chesstrainer.app.analysis.GameReviewMath
 import com.chesstrainer.app.analysis.GameReviewReport
@@ -96,7 +98,7 @@ fun AnalysisScreen(
         val report = state.report
 
         // Feedback / error banners
-        state.errorMessage?.let { msg ->
+        state.errorUiText?.let { msg ->
             Surface(
                 color = CoralError.copy(alpha = 0.16f),
                 shape = RoundedCornerShape(10.dp),
@@ -109,19 +111,23 @@ fun AnalysisScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = msg,
+                        text = msg.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = viewModel::clearFeedback, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Kapat", modifier = Modifier.size(16.dp))
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = stringResource(R.string.common_close),
+                            modifier = Modifier.size(16.dp),
+                        )
                     }
                 }
             }
         }
 
-        state.feedbackMessage?.let { msg ->
+        state.feedbackUiText?.let { msg ->
             Surface(
                 color = EmeraldPrimary.copy(alpha = 0.16f),
                 shape = RoundedCornerShape(10.dp),
@@ -134,12 +140,12 @@ fun AnalysisScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = msg,
+                        text = msg.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = viewModel::clearFeedback) { Text("Tamam") }
+                    TextButton(onClick = viewModel::clearFeedback) { Text(stringResource(R.string.common_ok)) }
                 }
             }
         }
@@ -170,7 +176,7 @@ fun AnalysisScreen(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            text = "Maç Analiz Ediliyor (MultiPV = 2)",
+                            text = stringResource(R.string.analysis_running_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -182,14 +188,14 @@ fun AnalysisScreen(
                                 .clip(RoundedCornerShape(4.dp)),
                         )
                         Text(
-                            text = progress.statusText,
+                            text = progress.statusUiText.asString(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         OutlinedButton(onClick = viewModel::cancelAnalysis) {
                             Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("İptal")
+                            Text(stringResource(R.string.common_cancel))
                         }
                     }
                 }
@@ -245,7 +251,7 @@ private fun SetupView(
             ) {
                 Icon(Icons.Default.Warning, contentDescription = null, tint = AmberWarning)
                 Text(
-                    text = "UCI motor ikilisi (libtyagas.so) henüz eklenmemiş. Derin analiz için motor dosyası gerekir.",
+                    text = stringResource(R.string.analysis_no_engine_warning),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -265,12 +271,12 @@ private fun SetupView(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Maç Analizi (Game Review)",
+                    text = stringResource(R.string.analysis_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "MultiPV = 2 • Açılış kitabı • Doğruluk %",
+                    text = stringResource(R.string.analysis_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -278,7 +284,7 @@ private fun SetupView(
             OutlinedButton(onClick = onOpenReviewDeck) {
                 Icon(Icons.Default.School, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Tekrar (${state.dueReviewCount})")
+                Text(stringResource(R.string.analysis_review_count, state.dueReviewCount))
             }
         }
     }
@@ -293,9 +299,9 @@ private fun SetupView(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Analiz Ayarları", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.analysis_settings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
 
-            Text("Hız Profili", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.analysis_speed_profile), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -304,13 +310,13 @@ private fun SetupView(
                     FilterChip(
                         selected = state.selectedSpeed == speed,
                         onClick = { viewModel.selectSpeed(speed) },
-                        label = { Text("${speed.label} (${speed.detail})") },
+                        label = { Text("${stringResource(speed.labelRes)} (${stringResource(speed.detailRes)})") },
                     )
                 }
             }
 
             if (state.engines.isNotEmpty()) {
-                Text("Motor", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.common_engine), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -320,7 +326,10 @@ private fun SetupView(
                             selected = state.selectedEngineId == engine.id,
                             onClick = { viewModel.selectEngine(engine.id) },
                             label = {
-                                Text(if (engine.isInstalled) engine.displayName else "${engine.displayName} (Eksik)")
+                                Text(
+                                    if (engine.isInstalled) engine.displayName
+                                    else stringResource(R.string.play_engine_missing_suffix, engine.displayName)
+                                )
                             },
                         )
                     }
@@ -333,9 +342,9 @@ private fun SetupView(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Hataları otomatik desteye ekle", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.analysis_auto_add_title), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Büyük hata ve gafları analiz bitince tekrar destesine kaydeder.",
+                        stringResource(R.string.analysis_auto_add_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -358,7 +367,7 @@ private fun SetupView(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("PGN Yapıştır / İçe Aktar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.analysis_paste_pgn), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = state.pgnInput,
                 onValueChange = viewModel::updatePgnInput,
@@ -375,7 +384,7 @@ private fun SetupView(
             ) {
                 Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("PGN Analiz Et")
+                Text(stringResource(R.string.analysis_analyze_pgn))
             }
         }
     }
@@ -391,13 +400,13 @@ private fun SetupView(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Kayıtlı Maçlar (${state.savedGames.size})",
+                text = stringResource(R.string.analysis_saved_games_count, state.savedGames.size),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
             if (state.savedGames.isEmpty()) {
                 Text(
-                    text = "Henüz kaydedilmiş maç yok. Oyna sekmesinde maç kaydedebilir veya yukarıya PGN yapıştırabilirsiniz.",
+                    text = stringResource(R.string.analysis_no_saved_games),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -435,7 +444,7 @@ private fun SavedGameRow(game: SavedGameEntity, onAnalyze: () -> Unit) {
                 val openingLabel = if (game.openingName.isNotBlank()) {
                     "${game.eco} • ${game.openingName}".trim(' ', '•')
                 } else {
-                    "Kayıtlı maç"
+                    stringResource(R.string.analysis_saved_game_fallback)
                 }
                 Text(
                     text = openingLabel,
@@ -447,7 +456,7 @@ private fun SavedGameRow(game: SavedGameEntity, onAnalyze: () -> Unit) {
             }
             Spacer(Modifier.width(8.dp))
             Button(onClick = onAnalyze) {
-                Text("Analiz Et")
+                Text(stringResource(R.string.play_analyze_btn))
             }
         }
     }
@@ -478,7 +487,7 @@ private fun ReportView(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             IconButton(onClick = viewModel::clearReport) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
             }
             Column {
                 Text(
@@ -508,11 +517,13 @@ private fun ReportView(
         IconButton(onClick = onToggleFullWidth) {
             Icon(
                 imageVector = if (fullWidthBoard) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                contentDescription = if (fullWidthBoard) "Kompakt tahta" else "Tam genişlik tahta",
+                contentDescription = stringResource(
+                    if (fullWidthBoard) R.string.common_compact_board else R.string.common_full_width_board
+                ),
             )
         }
         IconButton(onClick = onOpenReviewDeck) {
-            Icon(Icons.Default.School, contentDescription = "Tekrar Destesi")
+            Icon(Icons.Default.School, contentDescription = stringResource(R.string.analysis_review_deck))
         }
     }
 
@@ -532,8 +543,8 @@ private fun ReportView(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                AccuracyBox(label = "Beyaz (${report.whiteName})", accuracy = report.whiteSummary.accuracy)
-                AccuracyBox(label = "Siyah (${report.blackName})", accuracy = report.blackSummary.accuracy)
+                AccuracyBox(label = stringResource(R.string.analysis_white_header, report.whiteName), accuracy = report.whiteSummary.accuracy)
+                AccuracyBox(label = stringResource(R.string.analysis_black_header, report.blackName), accuracy = report.blackSummary.accuracy)
             }
 
             // Category counts chips (includes MISS and FORCED)
@@ -582,7 +593,7 @@ private fun ReportView(
                                     )
                                 }
                                 Text(
-                                    text = "${cls.turkishLabel}: $w/$b",
+                                    text = "${stringResource(cls.labelRes)}: $w/$b",
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -599,7 +610,7 @@ private fun ReportView(
                 ) {
                     Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Hataları Desteye Ekle ($mistakeCount)")
+                    Text(stringResource(R.string.analysis_add_mistakes_btn, mistakeCount))
                 }
             }
         }
@@ -633,13 +644,16 @@ private fun ReportView(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (state.variantAnalyzing) "Varyantta (analiz ediliyor...)" else "Varyantta",
+                        text = stringResource(
+                            if (state.variantAnalyzing) R.string.analysis_variant_analyzing
+                            else R.string.analysis_variant_active
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = activeVariant.lineSummary(),
+                        text = activeVariant.lineSummary().ifBlank { stringResource(R.string.analysis_variant_start) },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                         maxLines = 1,
@@ -647,7 +661,7 @@ private fun ReportView(
                     )
                 }
                 TextButton(onClick = viewModel::returnToMainline) {
-                    Text("Ana Hatta Dön", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.analysis_variant_return), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -729,28 +743,28 @@ private fun ReportView(
                 onClick = viewModel::stepFirst,
                 enabled = inVariant || state.selectedHistoryIndex > 0,
             ) {
-                Icon(Icons.Default.FirstPage, contentDescription = "İlk hamle")
+                Icon(Icons.Default.FirstPage, contentDescription = stringResource(R.string.analysis_first_move))
             }
             IconButton(
                 onClick = viewModel::stepPrev,
                 enabled = if (inVariant) true else state.selectedHistoryIndex > 0,
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Önceki")
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.analysis_prev_move))
             }
             IconButton(
                 onClick = viewModel::stepNext,
                 enabled = if (inVariant) activeVariant.canStepForward else state.selectedHistoryIndex < report.moves.size,
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Sonraki")
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.analysis_next_move))
             }
             IconButton(
                 onClick = viewModel::stepLast,
                 enabled = state.selectedHistoryIndex < report.moves.size,
             ) {
-                Icon(Icons.AutoMirrored.Filled.LastPage, contentDescription = "Son hamle")
+                Icon(Icons.AutoMirrored.Filled.LastPage, contentDescription = stringResource(R.string.analysis_last_move))
             }
             IconButton(onClick = viewModel::flipBoard) {
-                Icon(Icons.Default.FlipCameraAndroid, contentDescription = "Tahtayı Çevir")
+                Icon(Icons.Default.FlipCameraAndroid, contentDescription = stringResource(R.string.common_flip_board))
             }
         }
     }
@@ -768,13 +782,16 @@ private fun ReportView(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "Canlı Varyant Analizi (MultiPV = 2)",
+                        text = stringResource(R.string.analysis_variant_live_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     if (state.variantPvPreviews.isEmpty()) {
                         Text(
-                            text = if (state.variantAnalyzing) "Motor hesaplıyor..." else "Tahtada alternatif hamle oynayabilirsiniz.",
+                            text = stringResource(
+                                if (state.variantAnalyzing) R.string.analysis_variant_calculating
+                                else R.string.analysis_variant_hint
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -799,13 +816,13 @@ private fun ReportView(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Buradan Oyna", maxLines = 1)
+                            Text(stringResource(R.string.analysis_play_from_here), maxLines = 1)
                         }
                         Button(
                             onClick = viewModel::returnToMainline,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("Ana Hatta Dön", maxLines = 1)
+                            Text(stringResource(R.string.analysis_variant_return), maxLines = 1)
                         }
                     }
                 }
@@ -903,12 +920,12 @@ private fun MoveDetailCard(
         ) {
             if (move == null) {
                 Text(
-                    text = "Başlangıç Pozisyonu ($initialEvalLabel)",
+                    text = stringResource(R.string.analysis_start_eval_title, initialEvalLabel),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Hamleleri incelemek için ileri tuşunu kullanın veya grafikte bir noktaya dokunun.",
+                    text = stringResource(R.string.analysis_start_eval_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -939,21 +956,24 @@ private fun MoveDetailCard(
                         }
                         Column {
                             Text(
-                                text = "${move.moveNumberLabel} ${move.san} — ${cls.turkishLabel}",
+                                text = "${move.moveNumberLabel} ${move.san} — ${stringResource(cls.labelRes)}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                             )
-                            val detail = buildString {
-                                append("Değer: ${move.evalAfterLabel}")
-                                if (cls != MoveClassification.BOOK &&
-                                    move.bestMoveSan != null &&
-                                    move.bestMoveUci != move.uci
-                                ) {
-                                    append(" · En iyi: ${move.bestMoveSan} (${move.evalBeforeLabel})")
-                                }
+                            val evalAfterPart = stringResource(R.string.analysis_eval_value, move.evalAfterLabel)
+                            val bestMovePart = if (cls != MoveClassification.BOOK &&
+                                move.bestMoveSan != null &&
+                                move.bestMoveUci != move.uci
+                            ) {
+                                " · " + stringResource(
+                                    R.string.analysis_best_move,
+                                    "${move.bestMoveSan} (${move.evalBeforeLabel})",
+                                )
+                            } else {
+                                ""
                             }
                             Text(
-                                text = detail,
+                                text = evalAfterPart + bestMovePart,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -994,7 +1014,7 @@ private fun MoveDetailCard(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Buradan Oyna", maxLines = 1)
+                    Text(stringResource(R.string.analysis_play_from_here), maxLines = 1)
                 }
                 if (move != null && move.classification != MoveClassification.BOOK && move.bestMoveUci != null) {
                     OutlinedButton(
@@ -1003,7 +1023,7 @@ private fun MoveDetailCard(
                     ) {
                         Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Desteye Ekle", maxLines = 1)
+                        Text(stringResource(R.string.analysis_add_to_deck), maxLines = 1)
                     }
                 }
             }

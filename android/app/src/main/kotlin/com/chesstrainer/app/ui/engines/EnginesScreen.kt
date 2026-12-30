@@ -1,5 +1,6 @@
 package com.chesstrainer.app.ui.engines
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
@@ -45,9 +47,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.engine.EngineSourceType
 import com.chesstrainer.app.ui.theme.AmberWarning
 import com.chesstrainer.app.ui.theme.AppThemeMode
@@ -60,6 +65,19 @@ import kotlin.math.roundToInt
 fun EnginesScreen(viewModel: EnginesViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showAddTcpDialog by remember { mutableStateOf(false) }
+
+    val currentLocaleTag = remember {
+        AppCompatDelegate.getApplicationLocales().toLanguageTags()
+    }
+    var selectedLangTag by remember(currentLocaleTag) {
+        mutableStateOf(
+            when {
+                currentLocaleTag.startsWith("tr") -> "tr"
+                currentLocaleTag.startsWith("en") -> "en"
+                else -> ""
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -76,16 +94,60 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    text = "Çevrimdışı Veri Paketi",
+                    text = stringResource(R.string.engines_data_pack_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${state.puzzleCount} bulmaca • ${state.openingCount} ECO açılışı yerel SQLite veritabanından yükleniyor.",
+                    text = stringResource(R.string.engines_data_pack_desc, state.puzzleCount, state.openingCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+        // Per-App Language Picker
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Language, contentDescription = null, tint = EmeraldPrimary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.settings_language),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val options = listOf(
+                        "" to R.string.settings_language_system,
+                        "tr" to R.string.settings_language_tr,
+                        "en" to R.string.settings_language_en,
+                    )
+                    options.forEach { (tag, labelRes) ->
+                        FilterChip(
+                            selected = selectedLangTag == tag,
+                            onClick = {
+                                selectedLangTag = tag
+                                AppCompatDelegate.setApplicationLocales(
+                                    LocaleListCompat.forLanguageTags(tag)
+                                )
+                            },
+                            label = { Text(stringResource(labelRes)) },
+                        )
+                    }
+                }
             }
         }
 
@@ -103,7 +165,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                     Icon(Icons.Default.Palette, contentDescription = null, tint = EmeraldPrimary)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Görünüm Teması",
+                        text = stringResource(R.string.engines_appearance_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -113,13 +175,13 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                         FilterChip(
                             selected = state.themeMode == mode,
                             onClick = { viewModel.setThemeMode(mode) },
-                            label = { Text(mode.label) },
+                            label = { Text(stringResource(mode.labelRes)) },
                         )
                     }
                 }
 
                 Text(
-                    text = "Tahta Teması",
+                    text = stringResource(R.string.engines_board_theme_label),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -137,7 +199,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                     Box(Modifier.size(10.dp).background(bt.darkSquare))
                                 }
                             },
-                            label = { Text(bt.label) },
+                            label = { Text(stringResource(bt.labelRes)) },
                         )
                     }
                 }
@@ -147,7 +209,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Ses Efektleri", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.engines_sound_effects), style = MaterialTheme.typography.bodyMedium)
                     Switch(
                         checked = state.soundEnabled,
                         onCheckedChange = viewModel::setSoundEnabled,
@@ -158,7 +220,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Haptik Titreşim", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.engines_haptics), style = MaterialTheme.typography.bodyMedium)
                     Switch(
                         checked = state.hapticsEnabled,
                         onCheckedChange = viewModel::setHapticsEnabled,
@@ -170,9 +232,9 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Oyna Ekranında Eval Bar", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.engines_eval_bar_play), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Süresiz antrenman maçlarında avantaj çubuğunu gösterir.",
+                            stringResource(R.string.engines_eval_bar_play_desc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -199,7 +261,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                     Icon(Icons.Default.Memory, contentDescription = null, tint = EmeraldPrimary)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Mobil Motor Ayarları",
+                        text = stringResource(R.string.engines_mobile_settings_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -207,7 +269,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
 
                 Column {
                     Text(
-                        text = "İş Parçacığı (Threads): ${state.threads}",
+                        text = stringResource(R.string.engines_threads_label, state.threads),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Slider(
@@ -217,7 +279,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                         steps = 2,
                     )
                     Text(
-                        text = "Pil ve ısınma dengesi için 2 önerilir.",
+                        text = stringResource(R.string.engines_threads_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -225,7 +287,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
 
                 Column {
                     Text(
-                        text = "Bellek (Hash): ${state.hashMb} MB",
+                        text = stringResource(R.string.engines_hash_label, state.hashMb),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(4.dp))
@@ -249,7 +311,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "UCI Motorları (${state.engines.size})",
+                text = stringResource(R.string.engines_uci_header, state.engines.size),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -257,10 +319,10 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                 OutlinedButton(onClick = { showAddTcpDialog = true }) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Harici Motor Ekle")
+                    Text(stringResource(R.string.engines_add_external))
                 }
                 IconButton(onClick = viewModel::refreshEngines) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Yenile")
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.common_refresh))
                 }
             }
         }
@@ -298,7 +360,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                     shape = RoundedCornerShape(6.dp),
                                 ) {
                                     Text(
-                                        text = engine.sourceType.badgeLabel,
+                                        text = stringResource(engine.sourceType.badgeRes),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -306,7 +368,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                 }
                             }
                             Text(
-                                text = engine.description,
+                                text = engine.descriptionUiText.asString(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -322,7 +384,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                 IconButton(onClick = { viewModel.deleteTcpEngine(engine.customDbId) }) {
                                     Icon(
                                         Icons.Default.Delete,
-                                        contentDescription = "Motoru Sil",
+                                        contentDescription = stringResource(R.string.engines_delete_desc),
                                         tint = CoralError,
                                     )
                                 }
@@ -330,13 +392,13 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                             if (engine.isInstalled) {
                                 Icon(
                                     Icons.Default.CheckCircle,
-                                    contentDescription = "Kurulu",
+                                    contentDescription = stringResource(R.string.engines_installed_desc),
                                     tint = EmeraldPrimary,
                                 )
                             } else {
                                 Icon(
                                     Icons.Default.Error,
-                                    contentDescription = "Eksik",
+                                    contentDescription = stringResource(R.string.engines_missing_desc),
                                     tint = AmberWarning,
                                 )
                             }
@@ -345,7 +407,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
 
                     if (!engine.isInstalled) {
                         Text(
-                            text = "Eksik: ${engine.fileName} dosyası app/src/main/jniLibs/arm64-v8a/ klasörüne eklenmeli (README.md içindeki NDK komutlarına bakın).",
+                            text = stringResource(R.string.engines_missing_note, engine.fileName),
                             style = MaterialTheme.typography.bodySmall,
                             color = AmberWarning,
                         )
@@ -362,11 +424,11 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Test ediliyor (d8)...")
+                            Text(stringResource(R.string.engines_testing))
                         } else {
                             Icon(Icons.Default.Speed, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("UCI Sağlık Testi")
+                            Text(stringResource(R.string.engines_health_test))
                         }
                     }
 
@@ -381,7 +443,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                     text = if (res.success) {
                                         "${res.reportedName} • d${res.depth} • ${res.scoreLabel} • ${res.bestMove}"
                                     } else {
-                                        res.message
+                                        res.messageUiText.asString()
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
@@ -389,7 +451,7 @@ fun EnginesScreen(viewModel: EnginesViewModel) {
                                 )
                                 if (res.success) {
                                     Text(
-                                        text = "Hız: ${res.nps / 1000} kN/s • Süre: ${res.elapsedMs} ms",
+                                        text = stringResource(R.string.engines_health_stats, res.nps / 1000, res.elapsedMs),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -428,33 +490,33 @@ private fun AddTcpEngineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Harici TCP UCI Motoru Ekle") },
+        title = { Text(stringResource(R.string.engines_tcp_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Termux örneği:\nsocat TCP-LISTEN:9000,reuseaddr,fork EXEC:./motor",
+                    text = stringResource(R.string.engines_tcp_dialog_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Motor Adı") },
-                    placeholder = { Text("Örn. Berserk Termux") },
+                    label = { Text(stringResource(R.string.engines_tcp_name_label)) },
+                    placeholder = { Text(stringResource(R.string.engines_tcp_name_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it },
-                    label = { Text("Host / IP") },
+                    label = { Text(stringResource(R.string.engines_tcp_host_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = portText,
                     onValueChange = { portText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Port (1–65535)") },
+                    label = { Text(stringResource(R.string.engines_tcp_port_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -465,11 +527,11 @@ private fun AddTcpEngineDialog(
                 onClick = { portVal?.let { onAdd(name, host, it) } },
                 enabled = valid,
             ) {
-                Text("Kaydet")
+                Text(stringResource(R.string.common_save))
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("İptal") }
+            OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

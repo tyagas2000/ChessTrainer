@@ -1,8 +1,10 @@
 package com.chesstrainer.app.engine
 
 import android.content.Context
+import com.chesstrainer.app.R
 import com.chesstrainer.app.data.user.CustomEngineEntity
 import com.chesstrainer.app.data.user.UserProgressDao
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -161,7 +163,7 @@ class UciEngineManager(
             return EngineHealthResult(
                 success = false,
                 engineId = engineInfo.id,
-                message = "${engineInfo.fileName} bulunamadı. README.md dosyasındaki ARM64 derleme komutlarını çalıştırın.",
+                messageUiText = UiText.StringResource(R.string.engine_health_missing, engineInfo.fileName),
             )
         }
         val t0 = System.currentTimeMillis()
@@ -173,7 +175,7 @@ class UciEngineManager(
                     success = false,
                     engineId = engineInfo.id,
                     elapsedMs = System.currentTimeMillis() - t0,
-                    message = "UCI el sıkışması (uci -> isready) başarısız oldu.",
+                    messageUiText = UiText.StringResource(R.string.engine_health_handshake_failed),
                 )
             } else {
                 val best = testProc.search(
@@ -194,7 +196,7 @@ class UciEngineManager(
                         bestMove = best,
                         nps = lastLine?.nps ?: 0,
                         elapsedMs = elapsed,
-                        message = "Motor sağlıklı ve çalışmaya hazır.",
+                        messageUiText = UiText.StringResource(R.string.engine_health_ok),
                     )
                 } else {
                     EngineHealthResult(
@@ -202,7 +204,7 @@ class UciEngineManager(
                         engineId = engineInfo.id,
                         reportedName = testProc.reportedName,
                         elapsedMs = elapsed,
-                        message = "Derinlik 8 aramasında bestmove alınamadı.",
+                        messageUiText = UiText.StringResource(R.string.engine_health_no_bestmove),
                     )
                 }
             }

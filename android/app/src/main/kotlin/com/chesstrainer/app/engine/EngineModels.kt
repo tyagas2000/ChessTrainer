@@ -1,18 +1,21 @@
 package com.chesstrainer.app.engine
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
+import com.chesstrainer.app.ui.i18n.UiText
 import java.util.Locale
 
-enum class EngineSourceType(val badgeLabel: String) {
-    BUNDLED("Yerleşik"),
-    OEX("OEX"),
-    TCP("TCP"),
+enum class EngineSourceType(@param:StringRes val badgeRes: Int) {
+    BUNDLED(R.string.engine_source_bundled),
+    OEX(R.string.engine_source_oex),
+    TCP(R.string.engine_source_tcp),
 }
 
-enum class EnginePlayStyle(val uciValue: String, val turkishLabel: String) {
-    BALANCED("Balanced", "Dengeli"),
-    AGGRESSIVE("Aggressive", "Saldırgan"),
-    SOLID("Solid", "Sağlam"),
-    TACTICAL("Tactical", "Taktiksel");
+enum class EnginePlayStyle(val uciValue: String, @param:StringRes val labelRes: Int) {
+    BALANCED("Balanced", R.string.play_style_balanced),
+    AGGRESSIVE("Aggressive", R.string.play_style_aggressive),
+    SOLID("Solid", R.string.play_style_solid),
+    TACTICAL("Tactical", R.string.play_style_tactical);
 
     companion object {
         fun fromUciValue(value: String?): EnginePlayStyle =
@@ -26,7 +29,8 @@ data class EngineInfo(
     val fileName: String,
     val path: String,
     val isInstalled: Boolean,
-    val description: String,
+    val description: String = "",
+    val descriptionUiText: UiText = UiText.DynamicString(description),
     val supportsEloLimit: Boolean = false,
     val supportsPlayStyle: Boolean = false,
     val minElo: Int = 1320,
@@ -103,6 +107,7 @@ data class EngineHealthResult(
     val nps: Long = 0,
     val elapsedMs: Long = 0,
     val message: String = "",
+    val messageUiText: UiText = UiText.DynamicString(message),
 )
 
 object UciInfoParser {

@@ -1,12 +1,14 @@
 package com.chesstrainer.app.training
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
 import java.util.Locale
 import kotlin.random.Random
 
-enum class VisionPerspective(val label: String) {
-    WHITE("Beyaz"),
-    BLACK("Siyah"),
-    RANDOM("Rastgele"),
+enum class VisionPerspective(@param:StringRes val labelRes: Int) {
+    WHITE(R.string.vision_perspective_white),
+    BLACK(R.string.vision_perspective_black),
+    RANDOM(R.string.vision_perspective_random),
 }
 
 object VisionScoring {

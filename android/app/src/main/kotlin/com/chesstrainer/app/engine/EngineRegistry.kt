@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import com.chesstrainer.app.R
 import com.chesstrainer.app.data.user.CustomEngineEntity
+import com.chesstrainer.app.ui.i18n.UiText
 import java.io.File
 
 class EngineRegistry(private val context: Context) {
@@ -24,7 +26,7 @@ class EngineRegistry(private val context: Context) {
                 fileName = "libtyagas.so",
                 path = tyagasFile.absolutePath,
                 isInstalled = tyagasFile.exists(),
-                description = "Özel Rust + NEON NNUE v6.0 motoru (Elo & Oyun Tarzı destekli)",
+                descriptionUiText = UiText.StringResource(R.string.engine_desc_tyagas),
                 supportsEloLimit = true,
                 supportsPlayStyle = true,
                 minElo = 1000,
@@ -42,7 +44,7 @@ class EngineRegistry(private val context: Context) {
                     fileName = "libstockfish.so",
                     path = stockfishFile.absolutePath,
                     isInstalled = true,
-                    description = "Resmi Stockfish C++ NNUE motoru (Elo sınırlama destekli)",
+                    descriptionUiText = UiText.StringResource(R.string.engine_desc_stockfish),
                     supportsEloLimit = true,
                     supportsPlayStyle = false,
                     minElo = 1320,
@@ -61,7 +63,7 @@ class EngineRegistry(private val context: Context) {
                     fileName = "libweiss.so",
                     path = weissFile.absolutePath,
                     isInstalled = true,
-                    description = "Hafif ve hızlı açık kaynak C UCI motoru",
+                    descriptionUiText = UiText.StringResource(R.string.engine_desc_weiss),
                     supportsEloLimit = false,
                     sourceType = EngineSourceType.BUNDLED,
                 )
@@ -91,7 +93,7 @@ class EngineRegistry(private val context: Context) {
                     fileName = file.name,
                     path = file.absolutePath,
                     isInstalled = true,
-                    description = "Otomatik algılanan yerel UCI motoru (${file.name})",
+                    descriptionUiText = UiText.StringResource(R.string.engine_desc_auto_discovered, file.name),
                     supportsEloLimit = false,
                     sourceType = EngineSourceType.BUNDLED,
                 )
@@ -110,7 +112,7 @@ class EngineRegistry(private val context: Context) {
                     fileName = "${custom.host}:${custom.port}",
                     path = "",
                     isInstalled = true,
-                    description = "Harici TCP UCI motoru (${custom.host}:${custom.port})",
+                    descriptionUiText = UiText.StringResource(R.string.engine_desc_tcp, custom.host, custom.port),
                     supportsEloLimit = false,
                     sourceType = EngineSourceType.TCP,
                     tcpHost = custom.host,
@@ -170,7 +172,7 @@ class EngineRegistry(private val context: Context) {
                                                 fileName = fileName,
                                                 path = bin.absolutePath,
                                                 isInstalled = true,
-                                                description = "OEX motoru ($appLabel)",
+                                                descriptionUiText = UiText.StringResource(R.string.engine_desc_oex, appLabel),
                                                 sourceType = EngineSourceType.OEX,
                                             )
                                         )
@@ -204,7 +206,7 @@ class EngineRegistry(private val context: Context) {
                                     fileName = bin.name,
                                     path = bin.absolutePath,
                                     isInstalled = true,
-                                    description = "OEX motor paketi (${actInfo.packageName})",
+                                    descriptionUiText = UiText.StringResource(R.string.engine_desc_oex_pkg, actInfo.packageName),
                                     sourceType = EngineSourceType.OEX,
                                 )
                             )

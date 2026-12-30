@@ -51,9 +51,9 @@ data class VariantState(
         if (canStepForward) copy(cursorIndex = cursorIndex + 1) else this
 
     fun lineSummary(): String {
-        if (sanMoves.isEmpty()) return "Başlangıç"
+        if (sanMoves.isEmpty()) return ""
         val active = sanMoves.take(cursorIndex)
-        return if (active.isEmpty()) "Varyant başlangıcı" else active.joinToString(" ")
+        return if (active.isEmpty()) "" else active.joinToString(" ")
     }
 
     companion object {

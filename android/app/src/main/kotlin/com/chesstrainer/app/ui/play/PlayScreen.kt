@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.ClockFormatter
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.chess.TimeControl
@@ -97,15 +99,16 @@ fun PlayScreen(
             append(" (${state.selectedElo})")
         }
         if (selectedEngine?.supportsPlayStyle == true && state.playStyle != EnginePlayStyle.BALANCED) {
-            append(" • ${state.playStyle.turkishLabel}")
+            append(" • ${stringResource(state.playStyle.labelRes)}")
         }
     }
 
     val topColor = if (state.flipped) PieceColor.WHITE else PieceColor.BLACK
     val bottomColor = topColor.opposite()
+    val playerLabel = stringResource(R.string.common_player)
 
     fun labelForColor(c: PieceColor): String =
-        if (c == state.playerColor) "Oyuncu" else engineDisplay
+        if (c == state.playerColor) playerLabel else engineDisplay
 
     fun capturedForColor(c: PieceColor): Pair<String, Int> {
         val text = if (c == PieceColor.WHITE) state.whiteCapturedText else state.blackCapturedText
@@ -145,7 +148,7 @@ fun PlayScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = "UCI motor ikilisi bulunamadı. Tahtada serbest oynayabilir veya Motorlar sekmesinden TCP motoru ekleyebilirsiniz.",
+                        text = stringResource(R.string.play_no_engine_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -171,7 +174,7 @@ fun PlayScreen(
                         text = if (state.openingName != null) {
                             "${state.openingEco ?: ""} • ${state.openingName}".trim(' ', '•')
                         } else {
-                            "Başlangıç Pozisyonu"
+                            stringResource(R.string.play_starting_position)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -179,8 +182,9 @@ fun PlayScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     val modeLabel = when (val tc = state.activeTimeControl) {
-                        is TimeControl.Timed -> "${tc.category} ${tc.label}"
-                        is TimeControl.Untimed -> state.thinkingPreset.label
+                        is TimeControl.Timed -> "${stringResource(tc.timeCategory.labelRes)} ${tc.label}"
+                        is TimeControl.Untimed -> state.thinkingPreset.labelRes?.let { stringResource(it) }
+                            ?: state.thinkingPreset.fallbackLabel
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -211,20 +215,24 @@ fun PlayScreen(
                 IconButton(onClick = viewModel::toggleBlindfold) {
                     Icon(
                         imageVector = if (state.blindfold) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (state.blindfold) "Körleme modunu kapat" else "Körleme modunu aç",
+                        contentDescription = stringResource(
+                            if (state.blindfold) R.string.common_blindfold_disable else R.string.common_blindfold_enable
+                        ),
                         tint = if (state.blindfold) ChessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = onToggleFullWidth) {
                     Icon(
                         imageVector = if (effectiveFullWidth) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                        contentDescription = if (effectiveFullWidth) "Kompakt tahta" else "Tam genişlik tahta",
+                        contentDescription = stringResource(
+                            if (effectiveFullWidth) R.string.common_compact_board else R.string.common_full_width_board
+                        ),
                     )
                 }
                 IconButton(onClick = viewModel::openNewGameDialog) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Yeni Maç",
+                        contentDescription = stringResource(R.string.play_new_game),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -312,27 +320,27 @@ fun PlayScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (state.coachHintLevel >= 2) {
-                                "Tam İpucu: ${hint.bestMoveSan}"
+                                stringResource(R.string.play_full_hint, hint.bestMoveSan)
                             } else {
-                                "Koç İpucu"
+                                stringResource(R.string.play_coach_hint)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = hint.gentleMessage,
+                            text = hint.gentleMessageUiText.asString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     if (state.coachHintLevel == 1) {
                         TextButton(onClick = viewModel::requestCoachHint) {
-                            Text("Oku Göster")
+                            Text(stringResource(R.string.play_show_arrow))
                         }
                     } else {
                         TextButton(onClick = viewModel::clearCoachHint) {
-                            Text("Kapat")
+                            Text(stringResource(R.string.common_close))
                         }
                     }
                 }
@@ -366,7 +374,7 @@ fun PlayScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = state.status.toTurkishLabel(),
+                        text = state.status.toUiText().asString(),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
@@ -377,7 +385,7 @@ fun PlayScreen(
                         Button(onClick = { onAnalyzeGame(viewModel.buildPgn()) }) {
                             Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Analiz Et")
+                            Text(stringResource(R.string.play_analyze_btn))
                         }
                     }
                 }
@@ -401,7 +409,7 @@ fun PlayScreen(
             ) {
                 if (state.sanMoves.isEmpty()) {
                     Text(
-                        text = "Hamleler burada görünecek",
+                        text = stringResource(R.string.play_moves_placeholder),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -441,19 +449,19 @@ fun PlayScreen(
                 enabled = viewModel.board.canUndo(),
                 modifier = Modifier.size(38.dp),
             ) {
-                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Geri Al")
+                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.common_undo))
             }
             IconButton(
                 onClick = viewModel::flipBoard,
                 modifier = Modifier.size(38.dp),
             ) {
-                Icon(Icons.Default.FlipCameraAndroid, contentDescription = "Tahtayı Çevir")
+                Icon(Icons.Default.FlipCameraAndroid, contentDescription = stringResource(R.string.common_flip_board))
             }
             IconButton(
                 onClick = viewModel::saveGameToDb,
                 modifier = Modifier.size(38.dp),
             ) {
-                Icon(Icons.Default.Save, contentDescription = "Maçı Kaydet")
+                Icon(Icons.Default.Save, contentDescription = stringResource(R.string.play_save_game))
             }
             IconButton(
                 onClick = viewModel::requestCoachHint,
@@ -465,7 +473,7 @@ fun PlayScreen(
                 } else {
                     Icon(
                         imageVector = Icons.Default.Lightbulb,
-                        contentDescription = "Koç İpucu",
+                        contentDescription = stringResource(R.string.play_coach_hint),
                         tint = if (isTimed) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                         else AmberWarning,
                     )
@@ -478,7 +486,7 @@ fun PlayScreen(
                 },
                 modifier = Modifier.size(38.dp),
             ) {
-                Icon(Icons.Default.ContentCopy, contentDescription = "PGN Kopyala")
+                Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.play_copy_pgn))
             }
             Button(
                 onClick = viewModel::openNewGameDialog,
@@ -489,7 +497,7 @@ fun PlayScreen(
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "Yeni",
+                    text = stringResource(R.string.play_new_short),
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -505,11 +513,11 @@ fun PlayScreen(
             ) {
                 Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Bu Maçı Analiz Et")
+                Text(stringResource(R.string.play_analyze_this_game))
             }
         }
 
-        state.feedbackMessage?.let { msg ->
+        state.feedbackUiText?.let { msg ->
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(8.dp),
@@ -523,13 +531,13 @@ fun PlayScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = msg,
+                        text = msg.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = viewModel::clearFeedback) {
-                        Text("Tamam")
+                        Text(stringResource(R.string.common_ok))
                     }
                 }
             }
@@ -671,14 +679,14 @@ private fun NewGameSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "Yeni Maç Kur",
+                text = stringResource(R.string.play_setup_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
 
             // Engine selection
             if (state.engines.isNotEmpty()) {
-                SectionLabel("Rakip Motor")
+                SectionLabel(stringResource(R.string.play_opponent_engine))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -690,7 +698,7 @@ private fun NewGameSheet(
                             label = {
                                 Text(
                                     if (engine.isInstalled) engine.displayName
-                                    else "${engine.displayName} (Eksik)"
+                                    else stringResource(R.string.play_engine_missing_suffix, engine.displayName)
                                 )
                             },
                         )
@@ -701,14 +709,15 @@ private fun NewGameSheet(
             // Elo Limit (engine-aware: 1000..2700 for tyagas 6.0, 1350..2500 for Stockfish)
             val activeEngine = state.engines.firstOrNull { it.id == state.selectedEngineId }
             if (activeEngine?.supportsEloLimit == true) {
+                val fullStrengthLabel = stringResource(R.string.play_full_strength)
                 val eloOptions: List<Pair<String, Int?>> = if (activeEngine.id == "tyagas") {
                     listOf(1000, 1200, 1500, 1800, 2100, 2400, 2700)
-                        .map { "$it" to it } + ("Tam Güç" to null)
+                        .map { "$it" to it } + (fullStrengthLabel to null)
                 } else {
                     listOf(1350, 1600, 1900, 2200, 2500)
-                        .map { "$it" to it } + ("Tam Güç" to null)
+                        .map { "$it" to it } + (fullStrengthLabel to null)
                 }
-                SectionLabel("Motor Seviyesi (UCI_Elo)")
+                SectionLabel(stringResource(R.string.play_engine_strength))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -725,7 +734,7 @@ private fun NewGameSheet(
 
             // tyagas 6.0 PlayStyle selector
             if (activeEngine?.supportsPlayStyle == true) {
-                SectionLabel("Oyun Tarzı (PlayStyle)")
+                SectionLabel(stringResource(R.string.play_style_section))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -734,7 +743,7 @@ private fun NewGameSheet(
                         FilterChip(
                             selected = state.playStyle == style,
                             onClick = { onPlayStyleSelected(style) },
-                            label = { Text(style.turkishLabel) },
+                            label = { Text(stringResource(style.labelRes)) },
                         )
                     }
                 }
@@ -743,8 +752,8 @@ private fun NewGameSheet(
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             // Time control presets
-            SectionLabel("Zaman Kontrolü")
-            val groups = TimeControlPresets.ALL_TIMED.groupBy { it.category }
+            SectionLabel(stringResource(R.string.play_time_control))
+            val groups = TimeControlPresets.ALL_TIMED.groupBy { it.timeCategory }
             groups.forEach { (category, list) ->
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -752,7 +761,7 @@ private fun NewGameSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = category,
+                        text = stringResource(category.labelRes),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(46.dp),
@@ -772,12 +781,12 @@ private fun NewGameSheet(
                 FilterChip(
                     selected = state.usingCustomTime,
                     onClick = onSelectCustomTime,
-                    label = { Text("Özel (${state.customMinutes}+${state.customIncrementSec})") },
+                    label = { Text(stringResource(R.string.tc_custom_label, state.customMinutes, state.customIncrementSec)) },
                 )
                 FilterChip(
                     selected = !state.usingCustomTime && state.draftTimeControl is TimeControl.Untimed,
                     onClick = { onTimeControl(TimeControl.Untimed) },
-                    label = { Text("Süresiz") },
+                    label = { Text(stringResource(R.string.tc_untimed)) },
                 )
             }
 
@@ -796,7 +805,7 @@ private fun NewGameSheet(
                                 onCustomTimeChange(m, state.customIncrementSec)
                             }
                         },
-                        label = { Text("Dakika (1–180)") },
+                        label = { Text(stringResource(R.string.play_minutes_range)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -810,7 +819,7 @@ private fun NewGameSheet(
                                 onCustomTimeChange(state.customMinutes, inc)
                             }
                         },
-                        label = { Text("Ek Sn (0–120)") },
+                        label = { Text(stringResource(R.string.play_increment_range)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -818,7 +827,7 @@ private fun NewGameSheet(
             }
 
             if (!state.usingCustomTime && state.draftTimeControl is TimeControl.Untimed) {
-                SectionLabel("Hamle Süresi / Derinlik")
+                SectionLabel(stringResource(R.string.play_move_time_depth))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -827,7 +836,9 @@ private fun NewGameSheet(
                         FilterChip(
                             selected = state.thinkingPreset == preset,
                             onClick = { onPreset(preset) },
-                            label = { Text(preset.label) },
+                            label = {
+                                Text(preset.labelRes?.let { stringResource(it) } ?: preset.fallbackLabel)
+                            },
                         )
                     }
                 }
@@ -836,7 +847,7 @@ private fun NewGameSheet(
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             // Color selection
-            SectionLabel("Tarafınız")
+            SectionLabel(stringResource(R.string.play_your_side))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -845,7 +856,7 @@ private fun NewGameSheet(
                     FilterChip(
                         selected = state.colorChoice == choice,
                         onClick = { onColorChoice(choice) },
-                        label = { Text(choice.label) },
+                        label = { Text(stringResource(choice.labelRes)) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -859,12 +870,12 @@ private fun NewGameSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Körleme Modu (Blindfold)",
+                        text = stringResource(R.string.play_blindfold_title),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        text = "Taşlar gizlenir, sadece kareler görünür.",
+                        text = stringResource(R.string.play_blindfold_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -882,7 +893,7 @@ private fun NewGameSheet(
                     .fillMaxWidth()
                     .height(50.dp),
             ) {
-                Text("Maçı Başlat", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.play_start_game), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
         }
     }

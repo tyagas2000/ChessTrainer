@@ -2,7 +2,9 @@ package com.chesstrainer.app.ui.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chesstrainer.app.R
 import com.chesstrainer.app.audio.SoundAndHaptics
+import com.chesstrainer.app.audio.SoundEvent
 import com.chesstrainer.app.chess.ChessBoard
 import com.chesstrainer.app.chess.ChessMove
 import com.chesstrainer.app.chess.PieceColor
@@ -13,6 +15,7 @@ import com.chesstrainer.app.data.user.UserProfileEntity
 import com.chesstrainer.app.data.user.UserProgressDao
 import com.chesstrainer.app.training.PuzzleRushCurve
 import com.chesstrainer.app.training.RushMode
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +57,7 @@ data class PuzzleRushUiState(
     val missedItems: List<RushMissedItem> = emptyList(),
     val missedAddedToDeck: Boolean = false,
     val waitingForOpponent: Boolean = false,
-    val feedbackText: String = "",
+    val feedbackUiText: UiText = UiText.DynamicString(""),
     val feedbackIsError: Boolean = false,
     val targetRatingRange: IntRange = PuzzleRushCurve.targetRatingRange(0),
 ) {
@@ -126,7 +129,7 @@ class PuzzleRushViewModel(
             newRecord = false,
             missedItems = emptyList(),
             missedAddedToDeck = false,
-            feedbackText = "Başla! En iyi hamleyi bul.",
+            feedbackUiText = UiText.StringResource(R.string.rush_go_prompt),
             feedbackIsError = false,
             targetRatingRange = PuzzleRushCurve.targetRatingRange(0),
         )
@@ -143,7 +146,13 @@ class PuzzleRushViewModel(
 
     fun returnToIdle() {
         timerJob?.cancel()
-        _state.update { it.copy(phase = RushPhase.IDLE, feedbackText = "", feedbackIsError = false) }
+        _state.update {
+            it.copy(
+                phase = RushPhase.IDLE,
+                feedbackUiText = UiText.DynamicString(""),
+                feedbackIsError = false,
+            )
+        }
     }
 
     private fun startTimer(mode: RushMode) {
@@ -174,7 +183,7 @@ class PuzzleRushViewModel(
     private suspend fun loadNextPuzzle() {
         val currentScore = _state.value.score
         val range = PuzzleRushCurve.targetRatingRange(currentScore)
-        var picked: PuzzleEntity? = null
+        var picked: PuzzleEntity?
 
         val candidates = puzzleDao.getRandomPuzzlesInRange(range.first, range.last, limit = 25)
         picked = candidates.firstOrNull { it.id !in seenPuzzleIds }
@@ -205,7 +214,6 @@ class PuzzleRushViewModel(
             return
         }
 
-        // Lichess format: first move is the opponent's setup move.
         val setupPlayed = board.makeUciMove(moves.first())
         if (setupPlayed == null) {
             loadNextPuzzle()
@@ -225,7 +233,10 @@ class PuzzleRushViewModel(
                 currentPuzzle = picked,
                 waitingForOpponent = false,
                 targetRatingRange = range,
-                feedbackText = if (board.sideToMove == PieceColor.WHITE) "Beyaz oynar" else "Siyah oynar",
+                feedbackUiText = UiText.StringResource(
+                    if (board.sideToMove == PieceColor.WHITE) R.string.rush_white_to_move
+                    else R.string.rush_black_to_move
+                ),
                 feedbackIsError = false,
             )
         }
@@ -239,7 +250,6 @@ class PuzzleRushViewModel(
 
         val board = st.board
         if (playedUci != expected) {
-            // Wrong move -> lose 1 life, record miss, advance to next puzzle
             val newLives = (st.livesLeft - 1).coerceAtLeast(0)
             val puzzle = st.currentPuzzle
             val missedList = if (puzzle != null && !currentFailedAlready) {
@@ -253,14 +263,14 @@ class PuzzleRushViewModel(
                 st.missedItems
             }
             currentFailedAlready = true
-            soundAndHaptics?.play(com.chesstrainer.app.audio.SoundEvent.LOW_TIME)
+            soundAndHaptics?.play(SoundEvent.LOW_TIME)
 
             _state.update {
                 it.copy(
                     livesLeft = newLives,
                     streak = 0,
                     missedItems = missedList,
-                    feedbackText = "Yanlış! Doğrusu: $expected",
+                    feedbackUiText = UiText.StringResource(R.string.rush_wrong_answer, expected),
                     feedbackIsError = true,
                     waitingForOpponent = true,
                 )
@@ -293,7 +303,6 @@ class PuzzleRushViewModel(
 
         moveIndex++
         if (moveIndex >= solutionMoves.size || board.status().isGameOver) {
-            // Puzzle solved!
             val newScore = st.score + 1
             val newStreak = st.streak + 1
             val newBestStreak = maxOf(st.bestStreakInRun, newStreak)
@@ -303,7 +312,7 @@ class PuzzleRushViewModel(
                     score = newScore,
                     streak = newStreak,
                     bestStreakInRun = newBestStreak,
-                    feedbackText = "Harika! +1",
+                    feedbackUiText = UiText.StringResource(R.string.rush_great_plus_one),
                     feedbackIsError = false,
                     waitingForOpponent = true,
                 )
@@ -313,12 +322,11 @@ class PuzzleRushViewModel(
                 if (_state.value.phase == RushPhase.RUNNING) loadNextPuzzle()
             }
         } else {
-            // Auto-play opponent reply
             _state.update {
                 it.copy(
                     boardVersion = it.boardVersion + 1,
                     waitingForOpponent = true,
-                    feedbackText = "Devam et...",
+                    feedbackUiText = UiText.StringResource(R.string.rush_continue),
                     feedbackIsError = false,
                 )
             }

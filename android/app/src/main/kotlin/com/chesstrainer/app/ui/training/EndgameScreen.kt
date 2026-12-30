@@ -37,9 +37,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.training.DrillOutcome
 import com.chesstrainer.app.training.EndgameCatalog
@@ -77,18 +79,21 @@ fun EndgameScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = viewModel::closeDrill) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Listeye dön")
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.endgame_back_list),
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = drill.title,
+                        text = stringResource(drill.titleRes),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     )
                     val extra = if (drill.goal == EndgameGoal.DRAW) {
-                        " · ${state.fullMovesPlayed}/${drill.drawHoldFullMoves} hamle"
+                        " · " + stringResource(R.string.endgame_moves_progress, state.fullMovesPlayed, drill.drawHoldFullMoves)
                     } else ""
                     Text(
-                        text = "${drill.category.label} · ${drill.goal.label}$extra",
+                        text = "${stringResource(drill.category.labelRes)} · ${stringResource(drill.goal.labelRes)}$extra",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (drill.goal == EndgameGoal.WIN) ChessGreen else AmberWarning,
                     )
@@ -96,7 +101,7 @@ fun EndgameScreen(
                 IconButton(onClick = viewModel::toggleHint) {
                     Icon(
                         Icons.Filled.Lightbulb,
-                        contentDescription = "Teori ipucu",
+                        contentDescription = stringResource(R.string.endgame_theory_hint),
                         tint = if (state.showHint) AmberWarning else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -111,7 +116,7 @@ fun EndgameScreen(
                     color = AmberWarning.copy(alpha = 0.14f),
                 ) {
                     Text(
-                        text = drill.hint,
+                        text = stringResource(drill.hintRes),
                         modifier = Modifier.padding(10.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -130,7 +135,7 @@ fun EndgameScreen(
             )
 
             Text(
-                text = state.statusMessage,
+                text = state.statusUiText.asString(),
                 modifier = Modifier.padding(horizontal = if (fullWidthBoard) 12.dp else 0.dp),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                 color = when (state.outcome) {
@@ -153,7 +158,7 @@ fun EndgameScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("Geri Al")
+                    Text(stringResource(R.string.common_undo))
                 }
                 Button(
                     onClick = viewModel::resetDrill,
@@ -162,14 +167,13 @@ fun EndgameScreen(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("Sıfırla")
+                    Text(stringResource(R.string.common_reset))
                 }
             }
         }
         return
     }
 
-    // Catalog list view
     val total = EndgameCatalog.DRILLS.size
     val completed = state.completedIds.size
     val progress = if (total > 0) completed.toFloat() / total.toFloat() else 0f
@@ -198,7 +202,7 @@ fun EndgameScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Oyunsonu Atölyesi",
+                        text = stringResource(R.string.endgame_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     )
                     Text(
@@ -224,7 +228,7 @@ fun EndgameScreen(
             FilterChip(
                 selected = state.selectedCategory == null,
                 onClick = { viewModel.selectCategory(null) },
-                label = { Text("Tümü", fontSize = 12.sp) },
+                label = { Text(stringResource(R.string.common_all), fontSize = 12.sp) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = ChessGreen.copy(alpha = 0.22f),
                     selectedLabelColor = ChessGreen,
@@ -234,7 +238,7 @@ fun EndgameScreen(
                 FilterChip(
                     selected = state.selectedCategory == cat,
                     onClick = { viewModel.selectCategory(cat) },
-                    label = { Text(cat.label, fontSize = 12.sp) },
+                    label = { Text(stringResource(cat.labelRes), fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = ChessGreen.copy(alpha = 0.22f),
                         selectedLabelColor = ChessGreen,
@@ -263,11 +267,11 @@ fun EndgameScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = item.title,
+                            text = stringResource(item.titleRes),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         )
                         Text(
-                            text = "${item.category.label} · Hedef: ${item.goal.label}",
+                            text = "${stringResource(item.category.labelRes)} · ${stringResource(R.string.endgame_goal_label, stringResource(item.goal.labelRes))}",
                             style = MaterialTheme.typography.labelSmall,
                             color = if (item.goal == EndgameGoal.WIN) ChessGreen else AmberWarning,
                         )
@@ -275,7 +279,7 @@ fun EndgameScreen(
                     if (done) {
                         Icon(
                             Icons.Filled.CheckCircle,
-                            contentDescription = "Tamamlandı",
+                            contentDescription = stringResource(R.string.endgame_completed_badge),
                             tint = ChessGreen,
                             modifier = Modifier.size(20.dp),
                         )

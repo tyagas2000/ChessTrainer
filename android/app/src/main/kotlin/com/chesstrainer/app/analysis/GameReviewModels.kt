@@ -1,32 +1,39 @@
 package com.chesstrainer.app.analysis
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.engine.EngineLine
 import com.chesstrainer.app.engine.SearchMode
+import com.chesstrainer.app.ui.i18n.UiText
 
-enum class AnalysisSpeed(val label: String, val detail: String, val mode: SearchMode) {
-    FAST("Hızlı", "250ms / hamle", SearchMode.MoveTime(250)),
-    BALANCED("Dengeli", "500ms / hamle", SearchMode.MoveTime(500)),
-    DEEP("Derin", "Derinlik 16", SearchMode.Depth(16)),
+enum class AnalysisSpeed(
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val detailRes: Int,
+    val mode: SearchMode,
+) {
+    FAST(R.string.analysis_speed_fast, R.string.analysis_speed_fast_detail, SearchMode.MoveTime(250)),
+    BALANCED(R.string.analysis_speed_balanced, R.string.analysis_speed_balanced_detail, SearchMode.MoveTime(500)),
+    DEEP(R.string.analysis_speed_deep, R.string.analysis_speed_deep_detail, SearchMode.Depth(16)),
 }
 
 enum class MoveClassification(
-    val turkishLabel: String,
+    @param:StringRes val labelRes: Int,
     val badgeSymbol: String,
     val colorHex: Long,
     val isMistakeOrWorse: Boolean,
 ) {
-    BOOK("Kitap", "B", 0xFFA88865, false),
-    FORCED("Zorunlu", "→", 0xFF8E9297, false),
-    BRILLIANT("Muhteşem", "!!", 0xFF1BADA6, false),
-    GREAT("Harika", "!", 0xFF5C8BB0, false),
-    BEST("En İyi", "★", 0xFF81B64C, false),
-    EXCELLENT("Mükemmel", "✓", 0xFF96BC4B, false),
-    GOOD("İyi", "·", 0xFF9E9C9A, false),
-    INACCURACY("Hata", "?!", 0xFFF7C631, false),
-    MISTAKE("Büyük Hata", "?", 0xFFFFA459, true),
-    MISS("Kaçırılan Fırsat", "✕", 0xFFFF7769, true),
-    BLUNDER("Gaf", "??", 0xFFFA412D, true),
+    BOOK(R.string.cls_book, "B", 0xFFA88865, false),
+    FORCED(R.string.cls_forced, "→", 0xFF8E9297, false),
+    BRILLIANT(R.string.cls_brilliant, "!!", 0xFF1BADA6, false),
+    GREAT(R.string.cls_great, "!", 0xFF5C8BB0, false),
+    BEST(R.string.cls_best, "★", 0xFF81B64C, false),
+    EXCELLENT(R.string.cls_excellent, "✓", 0xFF96BC4B, false),
+    GOOD(R.string.cls_good, "·", 0xFF9E9C9A, false),
+    INACCURACY(R.string.cls_inaccuracy, "?!", 0xFFF7C631, false),
+    MISTAKE(R.string.cls_mistake, "?", 0xFFFFA459, true),
+    MISS(R.string.cls_miss, "✕", 0xFFFF7769, true),
+    BLUNDER(R.string.cls_blunder, "??", 0xFFFA412D, true),
 }
 
 data class ReviewMoveAnalysis(
@@ -93,7 +100,8 @@ data class GameReviewReport(
     val openingName: String,
     val initialFen: String,
     val engineName: String,
-    val speedLabel: String,
+    val speedLabel: String = "",
+    @param:StringRes val speedLabelRes: Int = R.string.analysis_speed_fast,
     val whiteSummary: SideSummary,
     val blackSummary: SideSummary,
     val moves: List<ReviewMoveAnalysis>,
@@ -106,5 +114,6 @@ data class GameReviewReport(
 data class AnalysisProgress(
     val currentPly: Int,
     val totalPlies: Int,
-    val statusText: String,
+    val statusText: String = "",
+    val statusUiText: UiText = UiText.DynamicString(statusText),
 )

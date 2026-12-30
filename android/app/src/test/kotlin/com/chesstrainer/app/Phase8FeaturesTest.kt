@@ -154,31 +154,31 @@ class Phase8FeaturesTest {
         val mateBoard = ChessBoard.fromFen("6k1/5ppp/6Q1/8/8/8/5P1P/6RK w - - 0 1")
         val mateHint = CoachHintGenerator.generate(mateBoard, "g6g7")
         assertNotNull(mateHint)
-        assertTrue(mateHint!!.gentleMessage.contains("mat", ignoreCase = true))
+        assertEquals(R.string.coach_hint_mate, mateHint!!.messageResId)
 
         // Castling
         val castleBoard = ChessBoard.fromFen("r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1")
         val castleHint = CoachHintGenerator.generate(castleBoard, "e1g1")
         assertNotNull(castleHint)
-        assertTrue(castleHint!!.gentleMessage.contains("güvenliğini", ignoreCase = true))
+        assertEquals(R.string.coach_hint_castle, castleHint!!.messageResId)
 
         // Promotion
         val promoBoard = ChessBoard.fromFen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")
         val promoHint = CoachHintGenerator.generate(promoBoard, "a7a8q")
         assertNotNull(promoHint)
-        assertTrue(promoHint!!.gentleMessage.contains("terfi", ignoreCase = true))
+        assertEquals(R.string.coach_hint_promote, promoHint!!.messageResId)
 
         // Knight quiet move
         val knightBoard = ChessBoard.startpos()
         val knightHint = CoachHintGenerator.generate(knightBoard, "g1f3")
         assertNotNull(knightHint)
-        assertTrue(knightHint!!.gentleMessage.contains("At", ignoreCase = true))
+        assertEquals(R.string.coach_hint_knight, knightHint!!.messageResId)
 
         // Valuable capture (free queen)
         val capBoard = ChessBoard.fromFen("4k3/8/8/3q4/8/8/3Q4/4K3 w - - 0 1")
         val capHint = CoachHintGenerator.generate(capBoard, "d2d5")
         assertNotNull(capHint)
-        assertTrue(capHint!!.gentleMessage.contains("vezire", ignoreCase = true))
+        assertEquals(R.string.coach_hint_capture_valuable, capHint!!.messageResId)
     }
 
     @Test
@@ -192,7 +192,7 @@ class Phase8FeaturesTest {
         )
         val weak = StatsCalculator.computeWeakThemes(attempts, topN = 5)
         assertEquals("fork", weak[0].themeKey)
-        assertEquals("Çatal", weak[0].turkishLabel)
+        assertEquals(R.string.theme_fork, weak[0].labelRes)
         assertEquals(0.0, weak[0].successRatePct, 0.01)
         assertEquals(2, weak[0].failed)
 

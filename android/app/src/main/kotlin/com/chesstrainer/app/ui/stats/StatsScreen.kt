@@ -27,9 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.GameReviewMath
 import com.chesstrainer.app.data.user.GameAnalysisSummaryEntity
 import com.chesstrainer.app.ui.theme.AmberWarning
@@ -52,7 +54,7 @@ fun StatsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "İstatistikler & Gelişim",
+            text = stringResource(R.string.stats_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
@@ -63,15 +65,15 @@ fun StatsScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             StatCard(
-                label = "Bulmaca Elo",
+                label = stringResource(R.string.stats_puzzle_elo),
                 value = state.puzzleRating.toString(),
-                sub = "En iyi seri: ${state.bestStreak}",
+                sub = stringResource(R.string.stats_best_streak, state.bestStreak),
                 modifier = Modifier.weight(1f),
             )
             StatCard(
-                label = "Çözülen Bulmaca",
+                label = stringResource(R.string.stats_puzzles_solved),
                 value = state.solvedCount.toString(),
-                sub = "Hatalı: ${state.failedCount}",
+                sub = stringResource(R.string.stats_failed, state.failedCount),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -80,15 +82,15 @@ fun StatsScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             StatCard(
-                label = "Ort. Doğruluk",
+                label = stringResource(R.string.stats_avg_accuracy),
                 value = state.averageAccuracy?.let { GameReviewMath.formatAccuracy(it) } ?: "—",
-                sub = "${state.recentAnalyses.size} analiz",
+                sub = stringResource(R.string.stats_reviews_count, state.recentAnalyses.size),
                 modifier = Modifier.weight(1f),
             )
             StatCard(
-                label = "Kayıtlı Maç",
+                label = stringResource(R.string.stats_saved_games),
                 value = state.savedGamesCount.toString(),
-                sub = "Tekrar kartı: ${state.dueReviewCount}",
+                sub = stringResource(R.string.stats_due_cards, state.dueReviewCount),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -104,13 +106,13 @@ fun StatsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Zayıf Taktik Temalar",
+                    text = stringResource(R.string.stats_weak_themes),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 if (state.weakThemes.isEmpty()) {
                     Text(
-                        text = "Henüz yeterli bulmaca verisi yok. Bulmaca çözdükçe en çok zorlandığınız temalar burada listelenecek.",
+                        text = stringResource(R.string.stats_weak_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -137,24 +139,23 @@ fun StatsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = weak.turkishLabel,
+                                            text = weak.labelUiText.asString(),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )
                                         Text(
-                                            text = String.format(
-                                                Locale.US,
-                                                "%d/%d doğru (%.0f%%)",
+                                            text = stringResource(
+                                                R.string.stats_theme_progress,
                                                 weak.solved,
                                                 weak.attempts,
-                                                weak.successRatePct,
+                                                String.format(Locale.US, "%.0f%%", weak.successRatePct),
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Button(onClick = { onPracticeTheme(weak.themeKey) }) {
-                                        Text("Bu Temada Çalış")
+                                        Text(stringResource(R.string.stats_practice_theme))
                                     }
                                 }
                                 LinearProgressIndicator(
@@ -184,13 +185,13 @@ fun StatsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Son Maçlar Doğruluk Trendi",
+                    text = stringResource(R.string.stats_accuracy_trend),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 if (state.recentAnalyses.isEmpty()) {
                     Text(
-                        text = "Henüz analiz edilmiş maç yok. Analiz sekmesinden bir maç incelediğinizde trend grafiği burada görünecek.",
+                        text = stringResource(R.string.stats_trend_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -202,12 +203,15 @@ fun StatsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = "Eski (${chronological.size} maç)",
+                            text = stringResource(R.string.stats_oldest_count, chronological.size),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = "Son: ${GameReviewMath.formatAccuracy(chronological.last().userAccuracy)}",
+                            text = stringResource(
+                                R.string.stats_latest_value,
+                                GameReviewMath.formatAccuracy(chronological.last().userAccuracy),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = ChessGreen,

@@ -1,5 +1,6 @@
 package com.chesstrainer.app.ui.training
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,23 +20,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.ui.puzzle.PuzzleMode
 import com.chesstrainer.app.ui.puzzle.PuzzleScreen
 import com.chesstrainer.app.ui.puzzle.PuzzleViewModel
 import com.chesstrainer.app.ui.theme.BoardTheme
 import com.chesstrainer.app.ui.theme.ChessGreen
 
-enum class TrainingSubMode(val label: String) {
-    PUZZLE("Bulmaca"),
-    RUSH("Rush"),
-    REPERTOIRE("Açılış"),
-    ENDGAME("Oyunsonu"),
-    VISION("Görüş"),
-    REVIEW("Tekrar"),
+enum class TrainingSubMode(@param:StringRes val labelRes: Int) {
+    PUZZLE(R.string.hub_puzzles),
+    RUSH(R.string.hub_rush),
+    REPERTOIRE(R.string.hub_openings),
+    ENDGAME(R.string.hub_endgames),
+    VISION(R.string.hub_vision),
+    REVIEW(R.string.hub_review),
 }
 
 @Composable
@@ -80,12 +83,13 @@ fun TrainingHubScreen(
                     else -> ""
                 }
                 val selected = activeSubMode == mode
+                val modeLabel = stringResource(mode.labelRes)
                 FilterChip(
                     selected = selected,
                     onClick = { onSelectSubMode(mode) },
                     label = {
                         Text(
-                            text = "${mode.label}$badge",
+                            text = "$modeLabel$badge",
                             fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,

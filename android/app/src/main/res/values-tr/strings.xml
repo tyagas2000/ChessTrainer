@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ChessTrainer</string>
+
+    <!-- Common -->
+    <string name="common_white">Beyaz</string>
+    <string name="common_black">Siyah</string>
+    <string name="common_random">Rastgele</string>
+    <string name="common_player">Oyuncu</string>
+    <string name="common_engine">Motor</string>
+    <string name="common_all">Tümü</string>
+    <string name="common_cancel">İptal</string>
+    <string name="common_ok">Tamam</string>
+    <string name="common_close">Kapat</string>
+    <string name="common_save">Kaydet</string>
+    <string name="common_delete">Sil</string>
+    <string name="common_refresh">Yenile</string>
+    <string name="common_back">Geri</string>
+    <string name="common_reset">Sıfırla</string>
+    <string name="common_undo">Geri Al</string>
+    <string name="common_clear">Temizle</string>
+    <string name="common_retry">Tekrar</string>
+    <string name="common_hint">İpucu</string>
+    <string name="common_solution">Çözüm</string>
+    <string name="common_next">Sonraki</string>
+    <string name="common_finish">Bitir</string>
+    <string name="common_add">Ekle</string>
+    <string name="common_added">Eklendi</string>
+    <string name="common_flip_board">Tahtayı Çevir</string>
+    <string name="common_compact_board">Kompakt tahta</string>
+    <string name="common_full_width_board">Tam genişlik tahta</string>
+    <string name="common_blindfold_enable">Körleme modunu aç</string>
+    <string name="common_blindfold_disable">Körleme modunu kapat</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_play">Oyna</string>
+    <string name="tab_train">Antrenman</string>
+    <string name="tab_analysis">Analiz</string>
+    <string name="tab_stats">İstatistik</string>
+    <string name="tab_engines">Motorlar</string>
+
+    <!-- Training Hub Sub-Modes -->
+    <string name="hub_puzzles">Bulmaca</string>
+    <string name="hub_rush">Rush</string>
+    <string name="hub_openings">Açılış</string>
+    <string name="hub_endgames">Oyunsonu</string>
+    <string name="hub_vision">Görüş</string>
+    <string name="hub_review">Tekrar</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_system">Sistem Varsayılanı</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_en">English</string>
+
+    <!-- App & Board Themes -->
+    <string name="theme_mode_oled">OLED Siyah</string>
+    <string name="theme_mode_charcoal">Koyu (Kömür)</string>
+    <string name="board_theme_chess_green">Chess.com Yeşil</string>
+    <string name="board_theme_classic_wood">Klasik Ahşap</string>
+    <string name="board_theme_tournament_blue">Turnuva Mavi</string>
+    <string name="board_theme_oled_minimal">OLED Minimal</string>
+
+    <!-- Play Style & Engine Sources -->
+    <string name="play_style_balanced">Dengeli</string>
+    <string name="play_style_aggressive">Saldırgan</string>
+    <string name="play_style_solid">Sağlam</string>
+    <string name="play_style_tactical">Taktiksel</string>
+    <string name="engine_source_bundled">Yerleşik</string>
+    <string name="engine_source_oex">OEX</string>
+    <string name="engine_source_tcp">TCP</string>
+
+    <!-- Engine Descriptions & Health Messages -->
+    <string name="engine_desc_tyagas">Özel Rust + NEON NNUE v6.0 motoru (Elo &amp; Oyun Tarzı destekli)</string>
+    <string name="engine_desc_stockfish">Resmi Stockfish C++ NNUE motoru (Elo sınırlama destekli)</string>
+    <string name="engine_desc_weiss">Hafif ve hızlı açık kaynak C UCI motoru</string>
+    <string name="engine_desc_auto_discovered">Otomatik algılanan yerel UCI motoru (%1$s)</string>
+    <string name="engine_desc_oex">OEX motoru (%1$s)</string>
+    <string name="engine_desc_oex_pkg">OEX motor paketi (%1$s)</string>
+    <string name="engine_desc_tcp">Harici TCP UCI motoru (%1$s:%2$d)</string>
+    <string name="engine_health_missing">%1$s bulunamadı. README.md dosyasındaki ARM64 derleme komutlarını çalıştırın.</string>
+    <string name="engine_health_handshake_failed">UCI el sıkışması (uci -> isready) başarısız oldu.</string>
+    <string name="engine_health_ok">Motor sağlıklı ve çalışmaya hazır.</string>
+    <string name="engine_health_no_bestmove">Derinlik 8 aramasında bestmove alınamadı.</string>
+
+    <!-- Time Controls -->
+    <string name="tc_cat_bullet">Bullet</string>
+    <string name="tc_cat_blitz">Blitz</string>
+    <string name="tc_cat_rapid">Rapid</string>
+    <string name="tc_cat_custom">Özel</string>
+    <string name="tc_custom_label">Özel (%1$d+%2$d)</string>
+    <string name="tc_untimed">Süresiz</string>
+    <string name="tc_1s">1 sn</string>
+    <string name="tc_2s">2 sn</string>
+
+    <!-- Game Statuses -->
+    <string name="status_checkmate_white">Şah Mat — Beyaz kazandı</string>
+    <string name="status_checkmate_black">Şah Mat — Siyah kazandı</string>
+    <string name="status_timeout_white">Süre Bitti — Beyaz kazandı</string>
+    <string name="status_timeout_black">Süre Bitti — Siyah kazandı</string>
+    <string name="status_stalemate">Pat — Berabere</string>
+    <string name="status_draw_insufficient">Yetersiz materyal — Berabere</string>
+    <string name="status_draw_fifty">50 hamle kuralı — Berabere</string>
+    <string name="status_draw_repetition">3 kez tekrar — Berabere</string>
+
+    <!-- Coach Hints & Piece Names -->
+    <string name="piece_target_queen">vezire</string>
+    <string name="piece_target_rook">kaleye</string>
+    <string name="piece_target_bishop">file</string>
+    <string name="piece_target_knight">ata</string>
+    <string name="piece_target_pawn">piyona</string>
+    <string name="piece_target_king">şaha</string>
+    <string name="coach_hint_mate">Şah mat fırsatı var! İşaretli taşı kontrol edin.</string>
+    <string name="coach_hint_castle">Şah güvenliğini güçlendiren ve kaleyi oyuna sokan bir hamle ara.</string>
+    <string name="coach_hint_promote">Bir piyonunu terfi ettirme şansın var!</string>
+    <string name="coach_hint_check">Şah çekerek inisiyatif kazanabileceğin taktik bir hamle var.</string>
+    <string name="coach_hint_capture_valuable">Korumasız veya kazançlı bir %1$s saldırı fırsatı var.</string>
+    <string name="coach_hint_capture">İşaretli taşla materyal veya yapı avantajı sağlayan bir alış ara.</string>
+    <string name="coach_hint_knight">Atınla taktik bir fırsat veya daha aktif bir kare var.</string>
+    <string name="coach_hint_bishop">Filini daha güçlü bir çapraza açmayı düşün.</string>
+    <string name="coach_hint_rook">Kaleni açık/yarı açık hatta veya daha aktif bir sıraya getir.</string>
+    <string name="coach_hint_queen">Vezirinle rakip zayıflıklara baskı kurabilecek bir hamle ara.</string>
+    <string name="coach_hint_king">Şah güvenliğini artıracak veya oyun sonunda şahı merkezleştirecek bir hamle ara.</string>
+    <string name="coach_hint_pawn">Merkez kontrolünü veya alan avantajını artıran bir piyon hamlesi ara.</string>
+
+    <!-- Play Screen & NewGameSheet -->
+    <string name="play_no_engine_warning">UCI motor ikilisi bulunamadı. Tahtada serbest oynayabilir veya Motorlar sekmesinden TCP motoru ekleyebilirsiniz.</string>
+    <string name="play_starting_position">Başlangıç Pozisyonu</string>
+    <string name="play_new_game">Yeni Maç</string>
+    <string name="play_new_short">Yeni</string>
+    <string name="play_setup_title">Yeni Maç Kur</string>
+    <string name="play_opponent_engine">Rakip Motor</string>
+    <string name="play_engine_missing_suffix">%1$s (Eksik)</string>
+    <string name="play_engine_strength">Motor Seviyesi (UCI_Elo)</string>
+    <string name="play_full_strength">Tam Güç</string>
+    <string name="play_style_section">Oyun Tarzı (PlayStyle)</string>
+    <string name="play_time_control">Zaman Kontrolü</string>
+    <string name="play_minutes_range">Dakika (1–180)</string>
+    <string name="play_increment_range">Ek Sn (0–120)</string>
+    <string name="play_move_time_depth">Hamle Süresi / Derinlik</string>
+    <string name="play_your_side">Tarafınız</string>
+    <string name="play_blindfold_title">Körleme Modu (Blindfold)</string>
+    <string name="play_blindfold_subtitle">Taşlar gizlenir, sadece kareler görünür.</string>
+    <string name="play_start_game">Maçı Başlat</string>
+    <string name="play_moves_placeholder">Hamleler burada görünecek</string>
+    <string name="play_save_game">Maçı Kaydet</string>
+    <string name="play_copy_pgn">PGN Kopyala</string>
+    <string name="play_coach_hint">Koç İpucu</string>
+    <string name="play_full_hint">Tam İpucu: %1$s</string>
+    <string name="play_show_arrow">Oku Göster</string>
+    <string name="play_analyze_btn">Analiz Et</string>
+    <string name="play_analyze_this_game">Bu Maçı Analiz Et</string>
+    <string name="play_choose_promotion">Terfi taşı seçin</string>
+    <string name="play_hint_requires_engine">İpucu için kurulu bir UCI motoru gerekiyor.</string>
+    <string name="play_hint_unavailable">Bu konumda ipucu üretilemedi.</string>
+    <string name="play_resumed_from_analysis">Analiz pozisyonundan devam ediliyor.</string>
+    <string name="play_engine_illegal_move">Motor geçersiz hamle döndürdü: %1$s</string>
+    <string name="play_game_saved">Maç yerel veritabanına kaydedildi.</string>
+
+    <!-- Analysis Screen & Game Review -->
+    <string name="analysis_speed_fast">Hızlı</string>
+    <string name="analysis_speed_fast_detail">250ms / hamle</string>
+    <string name="analysis_speed_balanced">Dengeli</string>
+    <string name="analysis_speed_balanced_detail">500ms / hamle</string>
+    <string name="analysis_speed_deep">Derin</string>
+    <string name="analysis_speed_deep_detail">Derinlik 16</string>
+    <string name="cls_book">Kitap</string>
+    <string name="cls_forced">Zorunlu</string>
+    <string name="cls_brilliant">Muhteşem</string>
+    <string name="cls_great">Harika</string>
+    <string name="cls_best">En İyi</string>
+    <string name="cls_excellent">Mükemmel</string>
+    <string name="cls_good">İyi</string>
+    <string name="cls_inaccuracy">Hata</string>
+    <string name="cls_mistake">Büyük Hata</string>
+    <string name="cls_miss">Kaçırılan Fırsat</string>
+    <string name="cls_blunder">Gaf</string>
+    <string name="analysis_title">Maç Analizi (Game Review)</string>
+    <string name="analysis_subtitle">MultiPV = 2 • Açılış kitabı • Doğruluk %</string>
+    <string name="analysis_review_count">Tekrar (%1$d)</string>
+    <string name="analysis_review_deck">Tekrar Destesi</string>
+    <string name="analysis_running_title">Maç Analiz Ediliyor (MultiPV = 2)</string>
+    <string name="analysis_preparing">Analiz hazırlanıyor...</string>
+    <string name="analysis_checking_start">Başlangıç konumu inceleniyor...</string>
+    <string name="analysis_progress_move">Hamle %1$d / %2$d</string>
+    <string name="analysis_cancelled">Analiz iptal edildi.</string>
+    <string name="analysis_error">Analiz hatası: %1$s</string>
+    <string name="analysis_no_engine_warning">UCI motor ikilisi (libtyagas.so) henüz eklenmemiş. Derin analiz için motor dosyası gerekir.</string>
+    <string name="analysis_no_engine_error">UCI motor ikilisi (libtyagas.so) bulunamadı. Analiz için motor gerekli.</string>
+    <string name="analysis_settings">Analiz Ayarları</string>
+    <string name="analysis_speed_profile">Hız Profili</string>
+    <string name="analysis_auto_add_title">Hataları otomatik desteye ekle</string>
+    <string name="analysis_auto_add_subtitle">Büyük hata ve gafları analiz bitince tekrar destesine kaydeder.</string>
+    <string name="analysis_paste_pgn">PGN Yapıştır / İçe Aktar</string>
+    <string name="analysis_analyze_pgn">PGN Analiz Et</string>
+    <string name="analysis_pgn_empty">Bu maçta analiz edilecek hamle bulunamadı.</string>
+    <string name="analysis_pgn_parse_error">PGN okunamadı.</string>
+    <string name="analysis_saved_games_count">Kayıtlı Maçlar (%1$d)</string>
+    <string name="analysis_no_saved_games">Henüz kaydedilmiş maç yok. Oyna sekmesinde maç kaydedebilir veya yukarıya PGN yapıştırabilirsiniz.</string>
+    <string name="analysis_saved_game_fallback">Kayıtlı maç</string>
+    <string name="analysis_white_header">Beyaz (%1$s)</string>
+    <string name="analysis_black_header">Siyah (%1$s)</string>
+    <string name="analysis_add_mistakes_btn">Hataları Desteye Ekle (%1$d)</string>
+    <string name="analysis_variant_active">Varyantta</string>
+    <string name="analysis_variant_analyzing">Varyantta (analiz ediliyor...)</string>
+    <string name="analysis_variant_return">Ana Hatta Dön</string>
+    <string name="analysis_variant_live_title">Canlı Varyant Analizi (MultiPV = 2)</string>
+    <string name="analysis_variant_calculating">Motor hesaplıyor...</string>
+    <string name="analysis_variant_hint">Tahtada alternatif hamle oynayabilirsiniz.</string>
+    <string name="analysis_variant_start">Varyant başlangıcı</string>
+    <string name="analysis_first_move">İlk hamle</string>
+    <string name="analysis_prev_move">Önceki</string>
+    <string name="analysis_next_move">Sonraki</string>
+    <string name="analysis_last_move">Son hamle</string>
+    <string name="analysis_play_from_here">Buradan Oyna</string>
+    <string name="analysis_add_to_deck">Desteye Ekle</string>
+    <string name="analysis_start_eval_title">Başlangıç Pozisyonu (%1$s)</string>
+    <string name="analysis_start_eval_hint">Hamleleri incelemek için ileri tuşunu kullanın veya grafikte bir noktaya dokunun.</string>
+    <string name="analysis_eval_value">Değer: %1$s</string>
+    <string name="analysis_best_move">En iyi: %1$s</string>
+    <string name="analysis_deck_select_move">Desteye eklemek için bir hamle seçin.</string>
+    <string name="analysis_deck_no_best">Bu pozisyonda önerilen en iyi hamle yok.</string>
+    <string name="analysis_deck_added_one">Pozisyon tekrar destesine eklendi.</string>
+    <string name="analysis_deck_no_mistakes">Eklenecek büyük hata veya gaf bulunmadı.</string>
+    <string name="analysis_deck_added_many">%1$d hatalı pozisyon tekrar destesine eklendi.</string>
+    <string name="analysis_deck_already_added">Tüm hatalar zaten tekrar destesinde.</string>
+
+    <!-- Puzzles & Review Deck -->
+    <string name="puzzle_mode_puzzles">Bulmacalar</string>
+    <string name="puzzle_mode_review_count">Hatalarım (%1$d)</string>
+    <string name="puzzle_hub_title_puzzles">Taktik Bulmacalar</string>
+    <string name="puzzle_hub_title_review">Aralıklı Tekrar Destesi</string>
+    <string name="puzzle_stat_rating">Reyting</string>
+    <string name="puzzle_stat_streak">Seri</string>
+    <string name="puzzle_stat_solved">Çözülen</string>
+    <string name="puzzle_stat_due">Bekleyen</string>
+    <string name="puzzle_stat_puzzle">Bulmaca</string>
+    <string name="puzzle_range_near">Reytingime Yakın</string>
+    <string name="puzzle_loading">Bulmaca yükleniyor...</string>
+    <string name="puzzle_review_empty">Harika! Bugün tekrar edilecek vadesi gelmiş kart kalmadı.</string>
+    <string name="puzzle_turn_review">%1$s oynar — doğru hamleyi hatırlayın.</string>
+    <string name="puzzle_none_found">Bu filtreyle uygun bulmaca bulunamadı.</string>
+    <string name="puzzle_opponent_playing">Rakibin hamlesi oynanıyor...</string>
+    <string name="puzzle_wrong_move">Yanlış hamle (%1$s). Tekrar deneyin veya ipucu alın.</string>
+    <string name="puzzle_review_solved">Harika! Kart tekrar edildi ve aralığı güncellendi.</string>
+    <string name="puzzle_solved">Tebrikler! Bulmaca doğru çözüldü.</string>
+    <string name="puzzle_keep_going">Harika! Devam edin...</string>
+    <string name="puzzle_your_turn">Sıra sizde — en iyi hamleyi bulun.</string>
+    <string name="puzzle_hint_blue">İpucu: Mavi karedeki taşı inceleyin.</string>
+    <string name="puzzle_retry_prompt">Tekrar deneyin — en iyi hamleyi bulun.</string>
+    <string name="puzzle_solution_prefix">Çözüm: %1$s</string>
+    <string name="puzzle_review_next_days">Doğru! Bir sonraki tekrar: %1$d gün sonra.</string>
+    <string name="puzzle_review_reset">Tekrar sıfırlandı — bu kartı daha sık göreceksiniz.</string>
+    <string name="puzzle_label_id">Bulmaca #%1$s (%2$d)</string>
+    <string name="puzzle_source_mistake">Maç Hatası</string>
+    <string name="puzzle_review_meta">%1$s • %2$s • Tekrar: %3$d</string>
+
+    <!-- Lichess Tactical Themes -->
+    <string name="theme_fork">Çatal</string>
+    <string name="theme_pin">Açmaz</string>
+    <string name="theme_mate_in_1">1\'de Mat</string>
+    <string name="theme_mate_in_2">2\'de Mat</string>
+    <string name="theme_mate_in_3">3\'te Mat</string>
+    <string name="theme_mate">Mat</string>
+    <string name="theme_endgame">Oyun Sonu</string>
+    <string name="theme_sacrifice">Fedalı</string>
+    <string name="theme_skewer">Şiş</string>
+    <string name="theme_discovered_attack">Açarak Saldırı</string>
+    <string name="theme_back_rank_mate">Arka Sıra Mat</string>
+    <string name="theme_deflection">Saptırma</string>
+    <string name="theme_hanging_piece">Boşta Taş</string>
+    <string name="theme_middlegame">Oyun Ortası</string>
+    <string name="theme_opening">Açılış</string>
+    <string name="theme_short">Kısa Taktik</string>
+    <string name="theme_long">Uzun Taktik</string>
+    <string name="theme_advantage">Avantaj</string>
+    <string name="theme_crushing">Ezici</string>
+
+    <!-- Puzzle Rush -->
+    <string name="rush_title">Puzzle Rush / Storm</string>
+    <string name="rush_intro">800 reytingden başlayarak her doğru çözümde zorlaşan seri taktik yarışı. 3 can hakkın var!</string>
+    <string name="rush_mode_3m">3 Dakika</string>
+    <string name="rush_mode_3m_short">3 dk</string>
+    <string name="rush_mode_5m">5 Dakika</string>
+    <string name="rush_mode_5m_short">5 dk</string>
+    <string name="rush_mode_survival">Hayatta Kalma</string>
+    <string name="rush_mode_survival_short">Süresiz</string>
+    <string name="rush_start_mode">%1$s Başlat</string>
+    <string name="rush_score">Skor: %1$d</string>
+    <string name="rush_streak_rating">Seri %1$d · #%2$d</string>
+    <string name="rush_end_run">Turu Bitir</string>
+    <string name="rush_new_record">Yeni Kişisel Rekor!</string>
+    <string name="rush_complete">Tur Tamamlandı</string>
+    <string name="rush_summary_meta">Mod: %1$s · En İyi Seri: %2$d · Rekor: %3$d</string>
+    <string name="rush_missed_added">%1$d bulmaca Tekrar Destesine eklendi</string>
+    <string name="rush_add_missed">Yanlış Yapılan %1$d Bulmacayı Tekrara Ekle</string>
+    <string name="rush_modes">Modlar</string>
+    <string name="rush_play_again">Tekrar Oyna</string>
+    <string name="rush_go_prompt">Başla! En iyi hamleyi bul.</string>
+    <string name="rush_white_to_move">Beyaz oynar</string>
+    <string name="rush_black_to_move">Siyah oynar</string>
+    <string name="rush_wrong_answer">Yanlış! Doğrusu: %1$s</string>
+    <string name="rush_great_plus_one">Harika! +1</string>
+    <string name="rush_continue">Devam et...</string>
+
+    <!-- Opening Repertoire -->
+    <string name="rep_tab_study">Çalış</string>
+    <string name="rep_tab_lines">Hatlarım</string>
+    <string name="rep_tab_add">Ekle</string>
+    <string name="rep_empty_title">Açılış Repertuvarın Boş</string>
+    <string name="rep_empty_desc">Tek dokunuşla 9 temel popüler açılış hattını ekleyip SM-2 aralıklı tekrarla çalışmaya başla.</string>
+    <string name="rep_add_starters">Hazır Paketleri Ekle</string>
+    <string name="rep_add_custom">Kendi Hattını Ekle</string>
+    <string name="rep_move_progress">%1$s · Hamle %2$d/%3$d</string>
+    <string name="rep_restart">Baştan</string>
+    <string name="rep_next_line">Sonraki Hat</string>
+    <string name="rep_saved_lines">Kayıtlı Hatlar (%1$d)</string>
+    <string name="rep_due_badge">Vadesi geldi</string>
+    <string name="rep_line_meta">%1$s · %2$s · Aralık: %3$dg</string>
+    <string name="rep_starters_title">Hazır Başlangıç Paketleri</string>
+    <string name="rep_add_all">Tümünü Ekle</string>
+    <string name="rep_search_eco">ECO veya açılış adı ara (ör. C50, Sicilian)</string>
+    <string name="rep_line_name">Hat adı</string>
+    <string name="rep_eco_label">ECO</string>
+    <string name="rep_pgn_uci_label">PGN veya UCI hamleler</string>
+    <string name="rep_record_hint">Veya tahtada oynayarak kaydet:</string>
+    <string name="rep_save_line">Hattı Kaydet</string>
+    <string name="rep_no_lines">Henüz kayıtlı açılış hattı yok. Başlangıç paketlerini ekleyebilirsin.</string>
+    <string name="rep_your_turn">Sıra sende: %1$s</string>
+    <string name="rep_opponent_playing">Rakip oynuyor...</string>
+    <string name="rep_play_continuation">Doğru devam hamlesini oyna</string>
+    <string name="rep_retry_expected">Tekrar dene! Beklenen hamle: %1$s</string>
+    <string name="rep_correct">Doğru!</string>
+    <string name="rep_completed_clean">Kusursuz! Sonraki tekrar: %1$d gün sonra.</string>
+    <string name="rep_completed_mistakes">Hat tamamlandı. Hata yapıldığı için yakında tekrar edilecek.</string>
+    <string name="rep_selected_opening">Açılış seçildi: %1$s %2$s</string>
+    <string name="rep_error_name_required">Lütfen bir hat adı gir.</string>
+    <string name="rep_error_moves_required">Lütfen PGN/UCI gir veya tahtada hamle oyna.</string>
+    <string name="rep_error_parse_moves">Hamleler ayrıştırılamadı. Geçerli PGN veya UCI gir.</string>
+    <string name="rep_saved_msg">Kaydedildi: %1$s</string>
+
+    <!-- Starter Repertoire Presets -->
+    <string name="preset_italian_name">İtalyan Oyunu (Giuoco Piano)</string>
+    <string name="preset_italian_desc">Klasik merkez kontrolü ve hızlı şah güvenliği.</string>
+    <string name="preset_ruy_lopez_name">İspanyol / Ruy Lopez</string>
+    <string name="preset_ruy_lopez_desc">Uzun vadeli e5 baskısı ve esnek gelişim.</string>
+    <string name="preset_qgd_name">Vezir Gambiti Reddedilmiş</string>
+    <string name="preset_qgd_desc">d4 oyuncuları için sağlam, pozisyonel ana hat.</string>
+    <string name="preset_london_name">Londra Sistemi</string>
+    <string name="preset_london_desc">Her kurguya karşı güvenilir fil-piramit yapısı.</string>
+    <string name="preset_najdorf_name">Sicilya Najdorf</string>
+    <string name="preset_najdorf_desc">Keskin karşı saldırı ve b5/e5 fikirleri.</string>
+    <string name="preset_dragon_name">Sicilya Ejderha</string>
+    <string name="preset_dragon_desc">g7 filiyle uzun çaprazda güçlü baskı.</string>
+    <string name="preset_french_name">Fransız Savunması (İlerleme)</string>
+    <string name="preset_french_desc">Kapalı merkezde d4 zincirine c5 karşı saldırısı.</string>
+    <string name="preset_caro_kann_name">Caro-Kann Savunması</string>
+    <string name="preset_caro_kann_desc">Sağlam piyon yapısı ve aktif c8 fili.</string>
+    <string name="preset_kid_name">Şah-Hint Savunması</string>
+    <string name="preset_kid_desc">d4\'e karşı dinamik ve şah kanadı atak odaklı kurgu.</string>
+
+    <!-- Endgame Workshop -->
+    <string name="endgame_title">Oyunsonu Atölyesi</string>
+    <string name="endgame_goal_win">Kazan</string>
+    <string name="endgame_goal_draw">Berabere Tut</string>
+    <string name="endgame_goal_label">Hedef: %1$s</string>
+    <string name="endgame_cat_basic_mates">Temel Matlar</string>
+    <string name="endgame_cat_pawn">Piyon Oyunsonları</string>
+    <string name="endgame_cat_rook">Kale Oyunsonları</string>
+    <string name="endgame_cat_minor_queen">Hafif Taş / Vezir</string>
+    <string name="endgame_back_list">Listeye dön</string>
+    <string name="endgame_theory_hint">Teori ipucu</string>
+    <string name="endgame_moves_progress">%1$d/%2$d hamle</string>
+    <string name="endgame_completed_badge">Tamamlandı</string>
+    <string name="endgame_status_start">%1$s hedefi — hamleni yap.</string>
+    <string name="endgame_status_undone">Hamle geri alındı.</string>
+    <string name="endgame_status_no_engine">Kurulu UCI motoru yok; serbest pratik modundasın.</string>
+    <string name="endgame_status_thinking">Motor düşünüyor...</string>
+    <string name="endgame_status_no_move">Motor hamle üretemedi.</string>
+    <string name="endgame_status_your_turn">Sıra sende</string>
+    <string name="endgame_status_completed">Tebrikler! \'%1$s\' alıştırmasını başardın!</string>
+    <string name="endgame_status_failed">Hedef tutturulamadı. Tekrar dene!</string>
+
+    <!-- 14 Endgame Drills -->
+    <string name="eg_kq_title">Vezir ve Şah Matı</string>
+    <string name="eg_kq_hint">Vezirle rakip şahı kenara sıkıştır, ardından kendi şahını yaklaştır. Pat vermemeye dikkat et!</string>
+    <string name="eg_kr_title">Kale ve Şah Matı</string>
+    <string name="eg_kr_hint">Kutu yöntemini kullan: Kale ile şahın alanını daralt, şahını omuzlaşmaya getirip kenarda mat et.</string>
+    <string name="eg_kbb_title">Çift Fil Matı</string>
+    <string name="eg_kbb_hint">İki fil yan yana çapraz bariyer kurar; rakip şahı tahtanın herhangi bir köşesine sürükle.</string>
+    <string name="eg_kbn_title">Fil ve At Matı</string>
+    <string name="eg_kbn_hint">Mat yalnızca filin rengindeki köşelerde olur (burada açık renkli a8 veya h1).</string>
+    <string name="eg_opp_title">Omuzlaşma (Opposition)</string>
+    <string name="eg_opp_hint">Şahını piyonun önüne çıkarıp doğrudan omuzlaşmayı alarak vezir çıkış yolunu aç.</string>
+    <string name="eg_key_title">Anahtar Kareler</string>
+    <string name="eg_key_hint">Piyonu erken sürme! Önce şahınla 4. yataydaki anahtar karelere (d4, e4, f4) ulaş.</string>
+    <string name="eg_square_title">Kare Kuralı</string>
+    <string name="eg_square_hint">e6 hamlesiyle siyah şahı piyonun karesinin dışında bırak ve vezire koş.</string>
+    <string name="eg_passer_title">Uzak Geçer Piyon</string>
+    <string name="eg_passer_hint">a-piyonunu yem olarak kullanarak siyah şahı uzaklaştır ve şah kanadındaki piyonları topla.</string>
+    <string name="eg_lucena_title">Lucena Köprüsü</string>
+    <string name="eg_lucena_hint">Kaleni 4. yataya (Rd4) yerleştirerek köprü kur; şahın ilerleyince kalenle şahları kapat.</string>
+    <string name="eg_philidor_title">Philidor Savunması</string>
+    <string name="eg_philidor_hint">Kalenle 6. yatayı tut! Beyaz piyon e6 sürerse kaleni hemen 1. yataya indirip arkadan şah çek.</string>
+    <string name="eg_vancura_title">Vancura Savunması</string>
+    <string name="eg_vancura_hint">a6 piyonuna yandan saldır ve beyaz şah piyonu korumaya yaklaşırken yan şahlarla oyala.</string>
+    <string name="eg_qvsp_title">Vezir vs 7. Yatay Piyonu</string>
+    <string name="eg_qvsp_hint">Zikzak şahlarla siyah şahı piyonun önüne (e1) zorla; o tempoda kendi şahını bir adım yaklaştır.</string>
+    <string name="eg_wrong_b_title">Yanlış Renkli Fil Beraberliği</string>
+    <string name="eg_wrong_b_hint">h8 köşesine yapış! Filin rengi çıkış karesiyle uyuşmadığı için şahın oradan çıkarılamaz.</string>
+    <string name="eg_opp_b_title">Ters Renkli Filler</string>
+    <string name="eg_opp_b_hint">d6/e7 karelerinde geçer piyonun önündeki koyu kareleri bloke et; beyaz fil bu kareleri kontrol edemez.</string>
+
+    <!-- Coordinate Vision -->
+    <string name="vision_title">Koordinat / Görüş Antrenmanı</string>
+    <string name="vision_intro">%1$d saniyede koordinatsız tahtada mümkün olduğunca çok doğru kareye dokun.</string>
+    <string name="vision_perspective_white">Beyaz</string>
+    <string name="vision_perspective_black">Siyah</string>
+    <string name="vision_perspective_random">Rastgele</string>
+    <string name="vision_personal_best">Kişisel Rekor</string>
+    <string name="vision_start_30">30 Saniyeyi Başlat</string>
+    <string name="vision_seconds_short">%1$d sn</string>
+    <string name="vision_view_white">Bakış: Beyaz</string>
+    <string name="vision_view_black">Bakış: Siyah</string>
+    <string name="vision_new_record">Yeni Görüş Rekoru!</string>
+    <string name="vision_time_up">Süre Doldu</string>
+    <string name="vision_summary_meta">Doğruluk: %1$s · Hata: %2$d · Rekor: %3$d</string>
+
+    <!-- Stats Screen -->
+    <string name="stats_title">İstatistikler &amp; Gelişim</string>
+    <string name="stats_puzzle_elo">Bulmaca Elo</string>
+    <string name="stats_best_streak">En iyi seri: %1$d</string>
+    <string name="stats_puzzles_solved">Çözülen Bulmaca</string>
+    <string name="stats_failed">Hatalı: %1$d</string>
+    <string name="stats_avg_accuracy">Ort. Doğruluk</string>
+    <string name="stats_reviews_count">%1$d analiz</string>
+    <string name="stats_saved_games">Kayıtlı Maç</string>
+    <string name="stats_due_cards">Tekrar kartı: %1$d</string>
+    <string name="stats_weak_themes">Zayıf Taktik Temalar</string>
+    <string name="stats_weak_empty">Henüz yeterli bulmaca verisi yok. Bulmaca çözdükçe en çok zorlandığınız temalar burada listelenecek.</string>
+    <string name="stats_theme_progress">%1$d/%2$d doğru (%3$s)</string>
+    <string name="stats_practice_theme">Bu Temada Çalış</string>
+    <string name="stats_accuracy_trend">Son Maçlar Doğruluk Trendi</string>
+    <string name="stats_trend_empty">Henüz analiz edilmiş maç yok. Analiz sekmesinden bir maç incelediğinizde trend grafiği burada görünecek.</string>
+    <string name="stats_oldest_count">Eski (%1$d maç)</string>
+    <string name="stats_latest_value">Son: %1$s</string>
+
+    <!-- Engines & Settings Screen -->
+    <string name="engines_data_pack_title">Çevrimdışı Veri Paketi</string>
+    <string name="engines_data_pack_desc">%1$d bulmaca • %2$d ECO açılışı yerel SQLite veritabanından yükleniyor.</string>
+    <string name="engines_appearance_title">Görünüm Teması</string>
+    <string name="engines_board_theme_label">Tahta Teması</string>
+    <string name="engines_sound_effects">Ses Efektleri</string>
+    <string name="engines_haptics">Haptik Titreşim</string>
+    <string name="engines_eval_bar_play">Oyna Ekranında Eval Bar</string>
+    <string name="engines_eval_bar_play_desc">Süresiz antrenman maçlarında avantaj çubuğunu gösterir.</string>
+    <string name="engines_mobile_settings_title">Mobil Motor Ayarları</string>
+    <string name="engines_threads_label">İş Parçacığı (Threads): %1$d</string>
+    <string name="engines_threads_hint">Pil ve ısınma dengesi için 2 önerilir.</string>
+    <string name="engines_hash_label">Bellek (Hash): %1$d MB</string>
+    <string name="engines_uci_header">UCI Motorları (%1$d)</string>
+    <string name="engines_add_external">Harici Motor Ekle</string>
+    <string name="engines_delete_desc">Motoru Sil</string>
+    <string name="engines_installed_desc">Kurulu</string>
+    <string name="engines_missing_desc">Eksik</string>
+    <string name="engines_missing_note">Eksik: %1$s dosyası app/src/main/jniLibs/arm64-v8a/ klasörüne eklenmeli (README.md içindeki NDK komutlarına bakın).</string>
+    <string name="engines_testing">Test ediliyor (d8)...</string>
+    <string name="engines_health_test">UCI Sağlık Testi</string>
+    <string name="engines_health_stats">Hız: %1$d kN/s • Süre: %2$d ms</string>
+    <string name="engines_tcp_dialog_title">Harici TCP UCI Motoru Ekle</string>
+    <string name="engines_tcp_dialog_hint">Termux örneği:\nsocat TCP-LISTEN:9000,reuseaddr,fork EXEC:./motor</string>
+    <string name="engines_tcp_name_label">Motor Adı</string>
+    <string name="engines_tcp_name_placeholder">Örn. Berserk Termux</string>
+    <string name="engines_tcp_host_label">Host / IP</string>
+    <string name="engines_tcp_port_label">Port (1–65535)</string>
+</resources>

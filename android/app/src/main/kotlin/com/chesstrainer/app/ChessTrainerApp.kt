@@ -1,5 +1,6 @@
 package com.chesstrainer.app
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,12 +67,12 @@ import com.chesstrainer.app.ui.theme.ChessTrainerTheme
 import com.chesstrainer.app.ui.theme.NavInactive
 import com.chesstrainer.app.ui.theme.OledNavBar
 
-enum class AppTab(val label: String, val icon: ImageVector) {
-    PLAY("Oyna", Icons.Default.PlayArrow),
-    PUZZLE("Antrenman", Icons.Default.Extension),
-    ANALYSIS("Analiz", Icons.Default.Analytics),
-    STATS("İstatistik", Icons.Default.BarChart),
-    ENGINES("Motorlar", Icons.Default.Settings),
+enum class AppTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
+    PLAY(R.string.tab_play, Icons.Default.PlayArrow),
+    PUZZLE(R.string.tab_train, Icons.Default.Extension),
+    ANALYSIS(R.string.tab_analysis, Icons.Default.Analytics),
+    STATS(R.string.tab_stats, Icons.Default.BarChart),
+    ENGINES(R.string.tab_engines, Icons.Default.Settings),
 }
 
 @Composable
@@ -234,15 +236,16 @@ private fun CompactBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
+                    val tabLabel = stringResource(tab.labelRes)
                     Icon(
                         imageVector = tab.icon,
-                        contentDescription = tab.label,
+                        contentDescription = tabLabel,
                         tint = tint,
                         modifier = Modifier.size(22.dp),
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         color = tint,
                         fontSize = 10.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

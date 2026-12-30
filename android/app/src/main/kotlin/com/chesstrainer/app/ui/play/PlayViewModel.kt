@@ -1,9 +1,11 @@
 package com.chesstrainer.app.ui.play
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.chesstrainer.app.AppContainer
+import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.CoachHint
 import com.chesstrainer.app.analysis.CoachHintGenerator
 import com.chesstrainer.app.analysis.GameReviewMath
@@ -21,6 +23,7 @@ import com.chesstrainer.app.engine.EngineLine
 import com.chesstrainer.app.engine.EnginePlayStyle
 import com.chesstrainer.app.engine.EngineRegistry
 import com.chesstrainer.app.engine.SearchMode
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,18 +34,22 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-enum class ColorChoice(val label: String) {
-    WHITE("Beyaz"),
-    BLACK("Siyah"),
-    RANDOM("Rastgele"),
+enum class ColorChoice(@param:StringRes val labelRes: Int) {
+    WHITE(R.string.common_white),
+    BLACK(R.string.common_black),
+    RANDOM(R.string.common_random),
 }
 
-enum class ThinkingPreset(val label: String, val mode: SearchMode) {
-    FAST_300("300ms", SearchMode.MoveTime(300)),
-    ONE_SEC("1 sn", SearchMode.MoveTime(1000)),
-    TWO_SEC("2 sn", SearchMode.MoveTime(2000)),
-    DEPTH_10("D10", SearchMode.Depth(10)),
-    DEPTH_14("D14", SearchMode.Depth(14)),
+enum class ThinkingPreset(
+    val fallbackLabel: String,
+    @param:StringRes val labelRes: Int?,
+    val mode: SearchMode,
+) {
+    FAST_300("300ms", null, SearchMode.MoveTime(300)),
+    ONE_SEC("1 s", R.string.tc_1s, SearchMode.MoveTime(1000)),
+    TWO_SEC("2 s", R.string.tc_2s, SearchMode.MoveTime(2000)),
+    DEPTH_10("D10", null, SearchMode.Depth(10)),
+    DEPTH_14("D14", null, SearchMode.Depth(14)),
 }
 
 enum class EngineEloPreset(val label: String, val elo: Int?) {
@@ -51,7 +58,7 @@ enum class EngineEloPreset(val label: String, val elo: Int?) {
     ELO_1900("1900", 1900),
     ELO_2200("2200", 2200),
     ELO_2500("2500", 2500),
-    FULL("Tam Güç", null),
+    FULL("Full Strength", null),
 }
 
 data class PlayUiState(
@@ -72,7 +79,7 @@ data class PlayUiState(
     val sanMoves: List<String> = emptyList(),
     val lastLine: EngineLine? = null,
     val lastWhiteCp: Int = 0,
-    val feedbackMessage: String? = null,
+    val feedbackUiText: UiText? = null,
     val showNewGameSheet: Boolean = false,
     // Timed game state
     val draftTimeControl: TimeControl = TimeControlPresets.BLITZ_3_2,
@@ -187,7 +194,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         val st = _uiState.value
         if (st.isThinking || st.coachHintLoading || st.status.isGameOver) return
         if (!st.hasInstalledEngine) {
-            _uiState.update { it.copy(feedbackMessage = "İpucu için kurulu bir UCI motoru gerekiyor.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.play_hint_requires_engine)) }
             return
         }
         // Second click escalates gentle hint -> full arrow hint without re-searching.
@@ -215,7 +222,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                     coachHintLoading = false,
                     coachHint = hint,
                     coachHintLevel = if (hint != null) 1 else 0,
-                    feedbackMessage = if (hint == null) "Bu konumda ipucu üretilemedi." else null,
+                    feedbackUiText = if (hint == null) UiText.StringResource(R.string.play_hint_unavailable) else null,
                 )
             }
         }
@@ -274,7 +281,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun clearFeedback() {
-        _uiState.update { it.copy(feedbackMessage = null) }
+        _uiState.update { it.copy(feedbackUiText = null) }
     }
 
     private fun stopClock() {
@@ -321,7 +328,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                             blackTimeMs = newB,
                             clockActive = false,
                             status = timeoutStatus,
-                            feedbackMessage = timeoutStatus.toTurkishLabel(),
+                            feedbackUiText = timeoutStatus.toUiText(),
                         )
                     }
                     container.soundAndHaptics.play(SoundEvent.GAME_END)
@@ -376,7 +383,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                     lastLine = null,
                     lastWhiteCp = 0,
                     showNewGameSheet = false,
-                    feedbackMessage = null,
+                    feedbackUiText = null,
                     activeTimeControl = tc,
                     whiteTimeMs = initW,
                     blackTimeMs = initB,
@@ -426,7 +433,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                     whiteCapturedText = wCap,
                     blackCapturedText = bCap,
                     materialDiffWhite = diffW,
-                    feedbackMessage = "Analiz pozisyonundan devam ediliyor.",
+                    feedbackUiText = UiText.StringResource(R.string.play_resumed_from_analysis),
                 )
             }
             if (_uiState.value.hasInstalledEngine) {
@@ -540,7 +547,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                         stopClock()
                     }
                 } else {
-                    _uiState.update { it.copy(feedbackMessage = "Motor geçersiz hamle döndürdü: $best") }
+                    _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.play_engine_illegal_move, best)) }
                 }
             }
         }
@@ -583,11 +590,11 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         val state = _uiState.value
         val engineName = state.engines
             .firstOrNull { it.id == state.selectedEngineId }
-            ?.displayName ?: "Motor"
+            ?.displayName ?: "Engine"
         val (white, black) = if (state.playerColor == PieceColor.WHITE) {
-            "Oyuncu" to engineName
+            "Player" to engineName
         } else {
-            engineName to "Oyuncu"
+            engineName to "Player"
         }
         return board.exportPgn(
             whiteName = white,
@@ -600,12 +607,12 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
 
     fun saveGameToDb() {
         if (board.moveHistory.isEmpty()) {
-            _uiState.update { it.copy(feedbackMessage = "Kaydedilecek hamle yok.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_pgn_empty)) }
             return
         }
         viewModelScope.launch {
             saveGameInternal(statusOverride = null)
-            _uiState.update { it.copy(feedbackMessage = "Maç yerel veritabanına kaydedildi.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.play_game_saved)) }
         }
     }
 
@@ -615,11 +622,11 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         val effectiveStatus = statusOverride ?: state.status
         val engineName = state.engines
             .firstOrNull { it.id == state.selectedEngineId }
-            ?.displayName ?: "Motor"
+            ?.displayName ?: "Engine"
         val (white, black) = if (state.playerColor == PieceColor.WHITE) {
-            "Oyuncu" to engineName
+            "Player" to engineName
         } else {
-            engineName to "Oyuncu"
+            engineName to "Player"
         }
         val pgn = board.exportPgn(
             whiteName = white,

@@ -1,6 +1,8 @@
 package com.chesstrainer.app.analysis
 
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.ChessBoard
+import com.chesstrainer.app.ui.i18n.UiText
 import com.chesstrainer.app.chess.PieceColor
 import com.chesstrainer.app.data.content.OpeningDao
 import com.chesstrainer.app.engine.EngineLine
@@ -57,7 +59,13 @@ class GameReviewEngine(
                 val firstMoveRec = initPreviewBoard.makeUciMove(uciMoves[0])
                 val firstOpening = firstMoveRec?.let { openingDao.findByEpd(it.normalizedEpdAfter) }
                 if (firstOpening == null) {
-                    onProgress(AnalysisProgress(0, total, "Başlangıç konumu inceleniyor..."))
+                    onProgress(
+                        AnalysisProgress(
+                            currentPly = 0,
+                            totalPlies = total,
+                            statusUiText = UiText.StringResource(R.string.analysis_checking_start),
+                        )
+                    )
                     val initRes = engineManager.analyzePosition(
                         engineId = engineId,
                         fen = initialFen,
@@ -84,12 +92,18 @@ class GameReviewEngine(
                 val fullmove = board.fullmoveNumber
                 val materialBeforeMover = board.materialScore(mover) - board.materialScore(mover.opposite())
 
-                onProgress(AnalysisProgress(ply + 1, total, "Hamle ${ply + 1} / $total"))
+                onProgress(
+                    AnalysisProgress(
+                        currentPly = ply + 1,
+                        totalPlies = total,
+                        statusUiText = UiText.StringResource(R.string.analysis_progress_move, ply + 1, total),
+                    )
+                )
 
                 // Check book status on the resulting position first
                 val probeBoard = board.copy()
                 val probeRec = probeBoard.makeUciMove(uci)
-                    ?: error("Analiz sırasında geçersiz hamle: $uci ($fenBefore)")
+                    ?: error("Invalid move during analysis: $uci ($fenBefore)")
                 val openingMatch = if (stillInBook && ply < 32) {
                     openingDao.findByEpd(probeRec.normalizedEpdAfter)
                 } else {
@@ -320,7 +334,7 @@ class GameReviewEngine(
                 openingName = detectedOpening,
                 initialFen = initialFen,
                 engineName = engineDisplayName,
-                speedLabel = "${speed.label} (${speed.detail})",
+                speedLabelRes = speed.labelRes,
                 whiteSummary = summarizeSide(analyzedMoves, PieceColor.WHITE),
                 blackSummary = summarizeSide(analyzedMoves, PieceColor.BLACK),
                 moves = analyzedMoves,

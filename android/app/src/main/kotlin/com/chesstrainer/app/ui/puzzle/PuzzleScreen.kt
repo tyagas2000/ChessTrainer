@@ -38,9 +38,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chesstrainer.app.R
 import com.chesstrainer.app.ui.components.ChessBoardView
 import com.chesstrainer.app.ui.theme.BoardTheme
 import com.chesstrainer.app.ui.theme.CoralError
@@ -77,18 +79,21 @@ fun PuzzleScreen(
                 FilterChip(
                     selected = state.mode == PuzzleMode.PUZZLES,
                     onClick = { viewModel.setMode(PuzzleMode.PUZZLES) },
-                    label = { Text("Bulmacalar") },
+                    label = { Text(stringResource(R.string.puzzle_mode_puzzles)) },
                     modifier = Modifier.weight(1f),
                 )
                 FilterChip(
                     selected = state.mode == PuzzleMode.REVIEW_DECK,
                     onClick = { viewModel.setMode(PuzzleMode.REVIEW_DECK) },
-                    label = { Text("Hatalarım (${state.dueReviewCount})") },
+                    label = { Text(stringResource(R.string.puzzle_mode_review_count, state.dueReviewCount)) },
                     modifier = Modifier.weight(1f),
                 )
             } else {
                 Text(
-                    text = if (state.mode == PuzzleMode.REVIEW_DECK) "Aralıklı Tekrar Destesi" else "Taktik Bulmacalar",
+                    text = stringResource(
+                        if (state.mode == PuzzleMode.REVIEW_DECK) R.string.puzzle_hub_title_review
+                        else R.string.puzzle_hub_title_puzzles
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -97,14 +102,18 @@ fun PuzzleScreen(
             IconButton(onClick = { blindfold = !blindfold }) {
                 Icon(
                     imageVector = if (blindfold) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (blindfold) "Körleme modunu kapat" else "Körleme modunu aç",
+                    contentDescription = stringResource(
+                        if (blindfold) R.string.common_blindfold_disable else R.string.common_blindfold_enable
+                    ),
                     tint = if (blindfold) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = onToggleFullWidth) {
                 Icon(
                     imageVector = if (fullWidthBoard) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                    contentDescription = if (fullWidthBoard) "Kompakt tahta" else "Tam genişlik tahta",
+                    contentDescription = stringResource(
+                        if (fullWidthBoard) R.string.common_compact_board else R.string.common_full_width_board
+                    ),
                 )
             }
         }
@@ -124,14 +133,14 @@ fun PuzzleScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StatItem("Reyting", state.userRating.toString(), state.lastRatingDelta)
-                StatItem("Seri", "${state.streak}", null)
-                StatItem("Çözülen", "${state.solvedCount}", null)
+                StatItem(stringResource(R.string.puzzle_stat_rating), state.userRating.toString(), state.lastRatingDelta)
+                StatItem(stringResource(R.string.puzzle_stat_streak), "${state.streak}", null)
+                StatItem(stringResource(R.string.puzzle_stat_solved), "${state.solvedCount}", null)
                 if (state.mode == PuzzleMode.REVIEW_DECK) {
-                    StatItem("Bekleyen", "${state.dueReviewCount}", null)
+                    StatItem(stringResource(R.string.puzzle_stat_due), "${state.dueReviewCount}", null)
                 } else {
                     state.currentPuzzle?.let {
-                        StatItem("Bulmaca", "${it.rating}", null)
+                        StatItem(stringResource(R.string.puzzle_stat_puzzle), "${it.rating}", null)
                     }
                 }
             }
@@ -149,7 +158,9 @@ fun PuzzleScreen(
                     FilterChip(
                         selected = state.ratingRange == range,
                         onClick = { viewModel.selectRatingRange(range) },
-                        label = { Text(range.label) },
+                        label = {
+                            Text(range.labelRes?.let { stringResource(it) } ?: range.fallbackLabel)
+                        },
                     )
                 }
             }
@@ -165,7 +176,7 @@ fun PuzzleScreen(
                     FilterChip(
                         selected = state.selectedTheme == theme.key,
                         onClick = { viewModel.selectTheme(theme.key) },
-                        label = { Text(theme.label) },
+                        label = { Text(stringResource(theme.labelRes)) },
                     )
                 }
             }
@@ -187,7 +198,7 @@ fun PuzzleScreen(
                 ) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(8.dp))
-                    Text("Bulmaca yükleniyor...")
+                    Text(stringResource(R.string.puzzle_loading))
                 }
             }
         } else {
@@ -220,7 +231,7 @@ fun PuzzleScreen(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = state.statusText,
+                    text = state.statusUiText.asString(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (state.feedback == PuzzleFeedback.SOLVED) FontWeight.Bold else FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -233,9 +244,12 @@ fun PuzzleScreen(
                     )
                 }
                 state.currentReviewCard?.let { c ->
-                    val srcLabel = if (c.sourceType == "GAME_MISTAKE") "Maç Hatası" else "Bulmaca"
+                    val srcLabel = stringResource(
+                        if (c.sourceType == "GAME_MISTAKE") R.string.puzzle_source_mistake
+                        else R.string.puzzle_stat_puzzle
+                    )
                     Text(
-                        text = "$srcLabel • ${c.label} • Tekrar: ${c.repetitions}",
+                        text = stringResource(R.string.puzzle_review_meta, srcLabel, c.label, c.repetitions),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -257,7 +271,7 @@ fun PuzzleScreen(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Tekrar")
+                    Text(stringResource(R.string.common_retry))
                 }
             } else {
                 OutlinedButton(
@@ -267,7 +281,7 @@ fun PuzzleScreen(
                 ) {
                     Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("İpucu")
+                    Text(stringResource(R.string.common_hint))
                 }
             }
 
@@ -278,14 +292,14 @@ fun PuzzleScreen(
             ) {
                 Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Çözüm")
+                Text(stringResource(R.string.common_solution))
             }
 
             Button(
                 onClick = viewModel::loadNextItem,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Sonraki")
+                Text(stringResource(R.string.common_next))
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = null, modifier = Modifier.size(18.dp))
             }

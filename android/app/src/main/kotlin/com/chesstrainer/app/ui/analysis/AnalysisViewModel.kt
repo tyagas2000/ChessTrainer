@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.chesstrainer.app.AppContainer
+import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.AnalysisProgress
 import com.chesstrainer.app.analysis.AnalysisSpeed
 import com.chesstrainer.app.analysis.GameReviewMath
@@ -20,6 +21,7 @@ import com.chesstrainer.app.data.user.UserProfileEntity
 import com.chesstrainer.app.engine.EngineInfo
 import com.chesstrainer.app.engine.EngineRegistry
 import com.chesstrainer.app.engine.SearchMode
+import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,8 +44,8 @@ data class AnalysisUiState(
     val selectedHistoryIndex: Int = 0, // 0 = initial, ply+1 = after move ply
     val boardVersion: Int = 0,
     val flipped: Boolean = false,
-    val feedbackMessage: String? = null,
-    val errorMessage: String? = null,
+    val feedbackUiText: UiText? = null,
+    val errorUiText: UiText? = null,
     // Live variant exploration ("What if I played...?")
     val variant: VariantState? = null,
     val variantAnalyzing: Boolean = false,
@@ -104,7 +106,7 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun updatePgnInput(text: String) {
-        _uiState.update { it.copy(pgnInput = text, errorMessage = null) }
+        _uiState.update { it.copy(pgnInput = text, errorUiText = null) }
     }
 
     fun selectEngine(engineId: String) {
@@ -128,7 +130,7 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun clearFeedback() {
-        _uiState.update { it.copy(feedbackMessage = null, errorMessage = null) }
+        _uiState.update { it.copy(feedbackUiText = null, errorUiText = null) }
     }
 
     fun clearReport() {
@@ -138,8 +140,8 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 report = null,
                 selectedHistoryIndex = 0,
-                feedbackMessage = null,
-                errorMessage = null,
+                feedbackUiText = null,
+                errorUiText = null,
                 variant = null,
                 variantAnalyzing = false,
                 variantWhiteCp = null,
@@ -165,7 +167,7 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
             parsed?.uciMoves.orEmpty()
         }
         if (uciMoves.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = "Bu maçta analiz edilecek hamle bulunamadı.") }
+            _uiState.update { it.copy(errorUiText = UiText.StringResource(R.string.analysis_pgn_empty)) }
             return
         }
         startAnalysis(
@@ -187,10 +189,15 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
     fun analyzeRawPgn(rawPgn: String) {
         val parsedRes = PgnParser.parse(rawPgn)
         val parsed = parsedRes.getOrElse { err ->
-            _uiState.update { it.copy(errorMessage = err.message ?: "PGN okunamadı.") }
+            _uiState.update {
+                it.copy(
+                    errorUiText = err.message?.takeIf { m -> m.isNotBlank() }?.let { UiText.DynamicString(it) }
+                        ?: UiText.StringResource(R.string.analysis_pgn_parse_error)
+                )
+            }
             return
         }
-        _uiState.update { it.copy(pgnInput = rawPgn, errorMessage = null) }
+        _uiState.update { it.copy(pgnInput = rawPgn, errorUiText = null) }
         startAnalysis(
             initialFen = parsed.initialFen,
             uciMoves = parsed.uciMoves,
@@ -214,7 +221,7 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
         if (!_uiState.value.hasInstalledEngine) {
             _uiState.update {
                 it.copy(
-                    errorMessage = "UCI motor ikilisi (libtyagas.so) bulunamadı. Analiz için motor gerekli.",
+                    errorUiText = UiText.StringResource(R.string.analysis_no_engine_error),
                 )
             }
             return
@@ -229,10 +236,14 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
         analysisJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    errorMessage = null,
-                    feedbackMessage = null,
+                    errorUiText = null,
+                    feedbackUiText = null,
                     report = null,
-                    progress = AnalysisProgress(0, uciMoves.size, "Analiz hazırlanıyor..."),
+                    progress = AnalysisProgress(
+                        currentPly = 0,
+                        totalPlies = uciMoves.size,
+                        statusUiText = UiText.StringResource(R.string.analysis_preparing),
+                    ),
                 )
             }
             try {
@@ -268,8 +279,10 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
                 }
                 // Persist summary for StatsScreen accuracy trend & totals
                 val userAcc = when {
-                    report.whiteName.equals("Oyuncu", ignoreCase = true) -> report.whiteSummary.accuracy
-                    report.blackName.equals("Oyuncu", ignoreCase = true) -> report.blackSummary.accuracy
+                    report.whiteName.equals("Player", ignoreCase = true) ||
+                        report.whiteName.equals("Oyuncu", ignoreCase = true) -> report.whiteSummary.accuracy
+                    report.blackName.equals("Player", ignoreCase = true) ||
+                        report.blackName.equals("Oyuncu", ignoreCase = true) -> report.blackSummary.accuracy
                     else -> (report.whiteSummary.accuracy + report.blackSummary.accuracy) / 2.0
                 }
                 userDao.insertGameAnalysis(
@@ -297,14 +310,14 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
                 _uiState.update {
                     it.copy(
                         progress = null,
-                        feedbackMessage = "Analiz iptal edildi.",
+                        feedbackUiText = UiText.StringResource(R.string.analysis_cancelled),
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         progress = null,
-                        errorMessage = "Analiz hatası: ${e.message ?: "Bilinmeyen hata"}",
+                        errorUiText = UiText.StringResource(R.string.analysis_error, e.message ?: "Unknown error"),
                     )
                 }
             }
@@ -482,17 +495,17 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
         val report = state.report ?: return
         val plyIdx = state.selectedHistoryIndex - 1
         val move = report.moves.getOrNull(plyIdx) ?: run {
-            _uiState.update { it.copy(feedbackMessage = "Desteye eklemek için bir hamle seçin.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_deck_select_move)) }
             return
         }
         val best = move.bestMoveUci ?: run {
-            _uiState.update { it.copy(feedbackMessage = "Bu pozisyonda önerilen en iyi hamle yok.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_deck_no_best)) }
             return
         }
         viewModelScope.launch {
             val existing = userDao.findReviewCard(move.fenBefore, best)
             if (existing != null) {
-                _uiState.update { it.copy(feedbackMessage = "Bu pozisyon zaten tekrar destesinde.") }
+                _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_deck_already_added)) }
                 return@launch
             }
             userDao.insertReviewCard(
@@ -500,17 +513,17 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
                     fen = move.fenBefore,
                     solutionUci = best,
                     sourceType = "GAME_MISTAKE",
-                    label = "${move.moveNumberLabel} ${move.san} (${move.classification.turkishLabel})",
+                    label = "${move.moveNumberLabel} ${move.san} (${move.classification.badgeSymbol})",
                 )
             )
-            _uiState.update { it.copy(feedbackMessage = "Pozisyon tekrar destesine eklendi.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_deck_added_one)) }
         }
     }
 
     fun addAllMistakesToDeck() {
         val report = _uiState.value.report ?: return
         if (report.mistakesAndBlunders.isEmpty()) {
-            _uiState.update { it.copy(feedbackMessage = "Eklenecek büyük hata veya gaf bulunmadı.") }
+            _uiState.update { it.copy(feedbackUiText = UiText.StringResource(R.string.analysis_deck_no_mistakes)) }
             return
         }
         viewModelScope.launch {
@@ -529,18 +542,18 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
                         fen = move.fenBefore,
                         solutionUci = best,
                         sourceType = "GAME_MISTAKE",
-                        label = "${move.moveNumberLabel} ${move.san} (${move.classification.turkishLabel})",
+                        label = "${move.moveNumberLabel} ${move.san} (${move.classification.badgeSymbol})",
                     )
                 )
                 added++
             }
         }
         val msg = if (added > 0) {
-            "$added hatalı pozisyon tekrar destesine eklendi."
+            UiText.StringResource(R.string.analysis_deck_added_many, added)
         } else {
-            "Tüm hatalar zaten tekrar destesinde."
+            UiText.StringResource(R.string.analysis_deck_already_added)
         }
-        _uiState.update { it.copy(feedbackMessage = msg) }
+        _uiState.update { it.copy(feedbackUiText = msg) }
     }
 
     private fun buildSnapshots(initialFen: String, uciMoves: List<String>): List<ChessBoard> {

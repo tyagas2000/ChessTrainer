@@ -1,15 +1,19 @@
 package com.chesstrainer.app.analysis
 
+import androidx.annotation.StringRes
+import com.chesstrainer.app.R
 import com.chesstrainer.app.chess.ChessBoard
 import com.chesstrainer.app.chess.PieceType
 import com.chesstrainer.app.chess.Squares
+import com.chesstrainer.app.ui.i18n.UiText
 
 data class CoachHint(
     val fromSq: Int,
     val toSq: Int,
     val bestMoveUci: String,
     val bestMoveSan: String,
-    val gentleMessage: String,
+    @param:StringRes val messageResId: Int,
+    val gentleMessageUiText: UiText,
 )
 
 /**
@@ -29,21 +33,46 @@ object CoachHintGenerator {
         val givesCheck = sim.inCheck(sim.sideToMove)
         val isMate = givesCheck && sim.generateLegalMoves().isEmpty()
 
-        val message = when {
-            isMate -> "Şah mat fırsatı var! İşaretli taşı kontrol edin."
-            move.isCastle -> "Şah güvenliğini güçlendiren ve kaleyi oyuna sokan bir hamle ara."
-            move.promotion != null -> "Bir piyonunu terfi ettirme şansın var!"
-            givesCheck -> "Şah çekerek inisiyatif kazanabileceğin taktik bir hamle var."
-            isCapture && targetPiece != null && isPieceValuable(targetPiece.type) ->
-                "Korumasız veya kazançlı bir ${pieceTurkishGenitive(targetPiece.type)} saldırı fırsatı var."
-            isCapture -> "İşaretli taşla materyal veya yapı avantajı sağlayan bir alış ara."
-            else -> when (piece.type) {
-                PieceType.KNIGHT -> "Atınla taktik bir fırsat veya daha aktif bir kare var."
-                PieceType.BISHOP -> "Filini daha güçlü bir çapraza açmayı düşün."
-                PieceType.ROOK -> "Kaleni açık/yarı açık hatta veya daha aktif bir sıraya getir."
-                PieceType.QUEEN -> "Vezirinle rakip zayıflıklara baskı kurabilecek bir hamle ara."
-                PieceType.KING -> "Şah güvenliğini artıracak veya oyun sonunda şahı merkezleştirecek bir hamle ara."
-                PieceType.PAWN -> "Merkez kontrolünü veya alan avantajını artıran bir piyon hamlesi ara."
+        val messageRes: Int
+        val uiText: UiText
+        when {
+            isMate -> {
+                messageRes = R.string.coach_hint_mate
+                uiText = UiText.StringResource(messageRes)
+            }
+            move.isCastle -> {
+                messageRes = R.string.coach_hint_castle
+                uiText = UiText.StringResource(messageRes)
+            }
+            move.promotion != null -> {
+                messageRes = R.string.coach_hint_promote
+                uiText = UiText.StringResource(messageRes)
+            }
+            givesCheck -> {
+                messageRes = R.string.coach_hint_check
+                uiText = UiText.StringResource(messageRes)
+            }
+            isCapture && targetPiece != null && isPieceValuable(targetPiece.type) -> {
+                messageRes = R.string.coach_hint_capture_valuable
+                uiText = UiText.StringResource(
+                    messageRes,
+                    UiText.StringResource(pieceTargetRes(targetPiece.type)),
+                )
+            }
+            isCapture -> {
+                messageRes = R.string.coach_hint_capture
+                uiText = UiText.StringResource(messageRes)
+            }
+            else -> {
+                messageRes = when (piece.type) {
+                    PieceType.KNIGHT -> R.string.coach_hint_knight
+                    PieceType.BISHOP -> R.string.coach_hint_bishop
+                    PieceType.ROOK -> R.string.coach_hint_rook
+                    PieceType.QUEEN -> R.string.coach_hint_queen
+                    PieceType.KING -> R.string.coach_hint_king
+                    PieceType.PAWN -> R.string.coach_hint_pawn
+                }
+                uiText = UiText.StringResource(messageRes)
             }
         }
 
@@ -52,7 +81,8 @@ object CoachHintGenerator {
             toSq = move.to,
             bestMoveUci = move.toUci(),
             bestMoveSan = san,
-            gentleMessage = message,
+            messageResId = messageRes,
+            gentleMessageUiText = uiText,
         )
     }
 
@@ -60,13 +90,14 @@ object CoachHintGenerator {
         type == PieceType.QUEEN || type == PieceType.ROOK ||
             type == PieceType.BISHOP || type == PieceType.KNIGHT
 
-    private fun pieceTurkishGenitive(type: PieceType): String = when (type) {
-        PieceType.QUEEN -> "vezire"
-        PieceType.ROOK -> "kaleye"
-        PieceType.BISHOP -> "file"
-        PieceType.KNIGHT -> "ata"
-        PieceType.PAWN -> "piyona"
-        PieceType.KING -> "şaha"
+    @StringRes
+    private fun pieceTargetRes(type: PieceType): Int = when (type) {
+        PieceType.QUEEN -> R.string.piece_target_queen
+        PieceType.ROOK -> R.string.piece_target_rook
+        PieceType.BISHOP -> R.string.piece_target_bishop
+        PieceType.KNIGHT -> R.string.piece_target_knight
+        PieceType.PAWN -> R.string.piece_target_pawn
+        PieceType.KING -> R.string.piece_target_king
     }
 
     @Suppress("unused")
