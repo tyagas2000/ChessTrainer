@@ -13,7 +13,7 @@ All chess engines packaged under `android/app/src/main/jniLibs/arm64-v8a/` are e
 ### 1. tyagas 6.0 (`libtyagas.so`)
 - **License:** GNU GPLv3 (`GPL-3.0-only`)
 - **Description:** Custom Rust + NNUE chess engine with AVX2/ARM64 NEON inference, Lazy SMP, `MultiPV`, `UCI_LimitStrength`/`UCI_Elo` (1000–3000), and `PlayStyle` support.
-- **Source:** Companion `tyagas` engine repository (`~/Chessbot`).
+- **Source:** <https://github.com/tyagas2000/tyagas>
 - **Android Build Flags:** Compiled for `aarch64-linux-android26` with 16 KB ELF page alignment (`-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`) and stripped via `llvm-strip`.
 
 ### 2. Stockfish (`libstockfish.so`)
