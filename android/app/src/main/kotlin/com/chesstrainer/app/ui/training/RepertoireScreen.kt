@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -467,20 +468,27 @@ private fun RepertoireAddSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(onClick = viewModel::undoRecordMove) {
+                OutlinedButton(
+                    onClick = viewModel::undoRecordMove,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                ) {
                     Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text(stringResource(R.string.common_back))
+                    Text(stringResource(R.string.common_back), maxLines = 1, softWrap = false, fontSize = 13.sp)
                 }
-                OutlinedButton(onClick = viewModel::resetRecordBoard) {
-                    Text(stringResource(R.string.common_clear))
+                OutlinedButton(
+                    onClick = viewModel::resetRecordBoard,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                ) {
+                    Text(stringResource(R.string.common_clear), maxLines = 1, softWrap = false, fontSize = 13.sp)
                 }
                 Button(
                     onClick = viewModel::saveCustomLine,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = ChessGreen),
                 ) {
-                    Text(stringResource(R.string.rep_save_line))
+                    Text(stringResource(R.string.rep_save_line), maxLines = 1, softWrap = false, fontSize = 13.sp)
                 }
             }
 

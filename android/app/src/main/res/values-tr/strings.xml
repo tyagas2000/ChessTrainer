@@ -71,7 +71,7 @@
     <string name="engine_source_tcp">TCP</string>
 
     <!-- Engine Descriptions & Health Messages -->
-    <string name="engine_desc_tyagas">Özel Rust + NEON NNUE v6.0 motoru (Elo &amp; Oyun Tarzı destekli)</string>
+    <string name="engine_desc_tyagas">Özel Rust + NEON 512x2 OB8 NNUE motoru (v7.0, Elo &amp; Oyun Tarzı destekli)</string>
     <string name="engine_desc_stockfish">Resmi Stockfish C++ NNUE motoru (Elo sınırlama destekli)</string>
     <string name="engine_desc_weiss">Hafif ve hızlı açık kaynak C UCI motoru</string>
     <string name="engine_desc_auto_discovered">Otomatik algılanan yerel UCI motoru (%1$s)</string>
@@ -473,4 +473,54 @@
     <string name="engines_tcp_name_placeholder">Örn. Berserk Termux</string>
     <string name="engines_tcp_host_label">Host / IP</string>
     <string name="engines_tcp_port_label">Port (1–65535)</string>
+
+    <!-- PGN Importer (v1.2.0) -->
+    <string name="pgn_import_btn">PGN İçe Aktar</string>
+    <string name="pgn_import_dialog_title">Harici PGN Maçı İçe Aktar</string>
+    <string name="pgn_import_dialog_hint">Aşağıya PGN metni yapıştırın veya cihazdan bir .pgn dosyası seçin. Yorumlar, iç içe varyantlar ve NAG işaretleri otomatik temizlenir.</string>
+    <string name="pgn_pick_file">.pgn Dosyası Seç</string>
+    <string name="pgn_paste_clipboard">Yapıştır</string>
+    <string name="pgn_import_and_analyze">İçe Aktar ve Analiz Et</string>
+    <string name="pgn_err_empty">PGN metni boş.</string>
+    <string name="pgn_err_invalid_fen">Geçersiz FEN başlığı: %1$s</string>
+    <string name="pgn_err_invalid_move">Geçersiz veya kural dışı hamle: %1$s</string>
+    <string name="pgn_err_no_moves">PGN içinde oynanabilir hamle bulunamadı.</string>
+    <string name="pgn_err_file_read">Seçilen PGN dosyası okunamadı (2 MB altı UTF-8 metin olmalıdır).</string>
+
+    <!-- Board Editor (v1.2.0) -->
+    <string name="editor_open_btn">Tahta Editörü</string>
+    <string name="editor_title">Tahta Editörü</string>
+    <string name="editor_start_pos">Başlangıç</string>
+    <string name="editor_clear_board">Temizle</string>
+    <string name="editor_flip">Çevir</string>
+    <string name="editor_eraser">Silgi</string>
+    <string name="editor_side_to_move">Hamle Sırası</string>
+    <string name="editor_castling_rights">Rok Hakları</string>
+    <string name="editor_copy_fen">FEN Kopyala</string>
+    <string name="editor_paste_fen">FEN Yapıştır</string>
+    <string name="editor_invalid_fen_paste">Geçersiz FEN biçimi. Lütfen yapıştırılan metni kontrol edin.</string>
+    <string name="editor_invalid_position_title">Geçersiz Pozisyon</string>
+    <string name="editor_err_white_king">Beyazlarda tam olarak 1 Şah olmalıdır.</string>
+    <string name="editor_err_black_king">Siyahlarda tam olarak 1 Şah olmalıdır.</string>
+    <string name="editor_err_pawn_back_rank">Piyonlar 1. veya 8. yatayda bulunamaz.</string>
+    <string name="editor_err_opponent_in_check">Sırası olmayan tarafın şahı tehdit altında olamaz.</string>
+    <string name="editor_play_from_pos">Bu Konumdan Oyna</string>
+    <string name="editor_analyze_pos">Bu Konumu Analiz Et</string>
+
+    <!-- Engine vs Engine (v1.2.0) -->
+    <string name="play_mode_human_vs_engine">İnsan vs Motor</string>
+    <string name="play_mode_engine_vs_engine">Motor vs Motor</string>
+    <string name="eve_white_engine">Beyaz Motor</string>
+    <string name="eve_black_engine">Siyah Motor</string>
+    <string name="eve_start_fen_label">Başlangıç FEN (isteğe bağlı)</string>
+    <string name="eve_start_fen_hint">Standart başlangıç için boş bırakın</string>
+    <string name="eve_start_match">Motor Maçını Başlat</string>
+    <string name="eve_starting">Motorlar başlatılıyor...</string>
+    <string name="eve_pause">Duraklat</string>
+    <string name="eve_resume">Devam Et</string>
+    <string name="eve_stop">Durdur</string>
+    <string name="eve_stopped_msg">Motor maçı durduruldu. Oynanan hamleleri analiz edebilirsiniz.</string>
+    <string name="eve_invalid_fen">Motor maçı için geçersiz başlangıç FEN girildi.</string>
+    <string name="eve_start_failed">Bir veya her iki UCI motor süreci başlatılamadı.</string>
+    <string name="eve_no_move">Motor hamle döndürmeyi durdurdu.</string>
 </resources>

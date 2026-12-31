@@ -3,6 +3,7 @@ package com.chesstrainer.app.ui.puzzle
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chesstrainer.app.R
 import com.chesstrainer.app.ui.components.ChessBoardView
@@ -267,41 +269,73 @@ fun PuzzleScreen(
             if (state.feedback == PuzzleFeedback.WRONG) {
                 OutlinedButton(
                     onClick = viewModel::retryMove,
-                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(42.dp),
                 ) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.common_retry))
+                    Text(
+                        text = stringResource(R.string.common_retry),
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             } else {
                 OutlinedButton(
                     onClick = viewModel::showHint,
                     enabled = state.feedback == PuzzleFeedback.YOUR_TURN,
-                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(42.dp),
                 ) {
-                    Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.common_hint))
+                    Text(
+                        text = stringResource(R.string.common_hint),
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
 
             OutlinedButton(
                 onClick = viewModel::showSolution,
                 enabled = state.feedback == PuzzleFeedback.YOUR_TURN || state.feedback == PuzzleFeedback.WRONG,
-                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(42.dp),
             ) {
-                Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.common_solution))
+                Text(
+                    text = stringResource(R.string.common_solution),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
 
             Button(
                 onClick = viewModel::loadNextItem,
-                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(42.dp),
             ) {
-                Text(stringResource(R.string.common_next))
+                Text(
+                    text = stringResource(R.string.common_next),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = null, modifier = Modifier.size(16.dp))
             }
         }
 

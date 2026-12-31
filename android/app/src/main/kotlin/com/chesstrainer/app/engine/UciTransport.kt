@@ -63,6 +63,11 @@ class ProcessUciTransport(private val executablePath: String) : UciTransport {
         writer = null
         reader = null
         runCatching { proc?.destroy() }
+        runCatching {
+            if (proc != null && !proc.waitFor(150, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                proc.destroyForcibly()
+            }
+        }
     }
 }
 

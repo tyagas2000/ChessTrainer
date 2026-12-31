@@ -530,7 +530,7 @@ private fun DrawScope.drawBoardArrow(
  * Crisp geometric Staunton-inspired vector pieces drawn directly on Canvas
  * (no Unicode font or emoji fallback inconsistencies across Android devices).
  */
-private fun DrawScope.drawChessPiece(piece: Piece, topLeft: Offset, sqSize: Float) {
+internal fun DrawScope.drawChessPiece(piece: Piece, topLeft: Offset, sqSize: Float) {
     val fill = if (piece.color == PieceColor.WHITE) Color(0xFFFDFDFB) else Color(0xFF1F262E)
     val outline = if (piece.color == PieceColor.WHITE) Color(0xFF1C232A) else Color(0xFFE2E8F0)
     val accent = if (piece.color == PieceColor.WHITE) Color(0xFF2B3540) else Color(0xFFCBD5E1)

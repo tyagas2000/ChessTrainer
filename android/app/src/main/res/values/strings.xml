@@ -71,7 +71,7 @@
     <string name="engine_source_tcp">TCP</string>
 
     <!-- Engine Descriptions & Health Messages -->
-    <string name="engine_desc_tyagas">Custom Rust + NEON NNUE v6.0 engine (Elo &amp; PlayStyle supported)</string>
+    <string name="engine_desc_tyagas">Custom Rust + NEON 512x2 OB8 NNUE engine (v7.0, Elo &amp; PlayStyle supported)</string>
     <string name="engine_desc_stockfish">Official Stockfish C++ NNUE engine (Elo limit supported)</string>
     <string name="engine_desc_weiss">Lightweight &amp; fast open-source C UCI engine</string>
     <string name="engine_desc_auto_discovered">Auto-discovered local UCI engine (%1$s)</string>
@@ -473,4 +473,54 @@
     <string name="engines_tcp_name_placeholder">e.g. Berserk Termux</string>
     <string name="engines_tcp_host_label">Host / IP</string>
     <string name="engines_tcp_port_label">Port (1–65535)</string>
+
+    <!-- PGN Importer (v1.2.0) -->
+    <string name="pgn_import_btn">Import PGN</string>
+    <string name="pgn_import_dialog_title">Import External PGN Game</string>
+    <string name="pgn_import_dialog_hint">Paste PGN text below or pick a .pgn file from your device. Comments, nested variations, and NAGs are handled automatically.</string>
+    <string name="pgn_pick_file">Choose .pgn File</string>
+    <string name="pgn_paste_clipboard">Paste</string>
+    <string name="pgn_import_and_analyze">Import &amp; Analyze</string>
+    <string name="pgn_err_empty">PGN text is empty.</string>
+    <string name="pgn_err_invalid_fen">Invalid FEN header: %1$s</string>
+    <string name="pgn_err_invalid_move">Invalid or illegal move: %1$s</string>
+    <string name="pgn_err_no_moves">No playable moves found in PGN.</string>
+    <string name="pgn_err_file_read">Could not read the selected PGN file (must be UTF-8 text under 2 MB).</string>
+
+    <!-- Board Editor (v1.2.0) -->
+    <string name="editor_open_btn">Board Editor</string>
+    <string name="editor_title">Board Editor</string>
+    <string name="editor_start_pos">Start Pos</string>
+    <string name="editor_clear_board">Clear</string>
+    <string name="editor_flip">Flip</string>
+    <string name="editor_eraser">Eraser</string>
+    <string name="editor_side_to_move">Side to Move</string>
+    <string name="editor_castling_rights">Castling Rights</string>
+    <string name="editor_copy_fen">Copy FEN</string>
+    <string name="editor_paste_fen">Paste FEN</string>
+    <string name="editor_invalid_fen_paste">Invalid FEN syntax. Please check the pasted text.</string>
+    <string name="editor_invalid_position_title">Invalid Position</string>
+    <string name="editor_err_white_king">There must be exactly 1 White king.</string>
+    <string name="editor_err_black_king">There must be exactly 1 Black king.</string>
+    <string name="editor_err_pawn_back_rank">Pawns cannot be placed on rank 1 or rank 8.</string>
+    <string name="editor_err_opponent_in_check">The side not to move cannot be in check.</string>
+    <string name="editor_play_from_pos">Play Position</string>
+    <string name="editor_analyze_pos">Analyze Position</string>
+
+    <!-- Engine vs Engine (v1.2.0) -->
+    <string name="play_mode_human_vs_engine">Human vs Engine</string>
+    <string name="play_mode_engine_vs_engine">Engine vs Engine</string>
+    <string name="eve_white_engine">White Engine</string>
+    <string name="eve_black_engine">Black Engine</string>
+    <string name="eve_start_fen_label">Starting FEN (optional)</string>
+    <string name="eve_start_fen_hint">Leave empty for standard starting position</string>
+    <string name="eve_start_match">Start Engine Match</string>
+    <string name="eve_starting">Starting engines...</string>
+    <string name="eve_pause">Pause</string>
+    <string name="eve_resume">Resume</string>
+    <string name="eve_stop">Stop</string>
+    <string name="eve_stopped_msg">Engine match stopped. You can analyze the played moves.</string>
+    <string name="eve_invalid_fen">Invalid starting FEN provided for engine match.</string>
+    <string name="eve_start_failed">Failed to start one or both UCI engine processes.</string>
+    <string name="eve_no_move">An engine stopped returning moves.</string>
 </resources>

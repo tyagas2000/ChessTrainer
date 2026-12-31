@@ -1,5 +1,7 @@
 package com.chesstrainer.app.ui.analysis
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,13 +29,17 @@ import androidx.compose.material.icons.automirrored.filled.LastPage
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FirstPage
 import androidx.compose.material.icons.filled.FlipCameraAndroid
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,11 +58,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chesstrainer.app.R
 import com.chesstrainer.app.analysis.AnalysisSpeed
@@ -70,6 +79,7 @@ import com.chesstrainer.app.ui.components.BoardArrow
 import com.chesstrainer.app.ui.components.ChessBoardView
 import com.chesstrainer.app.ui.components.EvalBarView
 import com.chesstrainer.app.ui.components.SquareBadge
+import com.chesstrainer.app.ui.i18n.UiText
 import com.chesstrainer.app.ui.theme.AmberWarning
 import com.chesstrainer.app.ui.theme.BoardTheme
 import com.chesstrainer.app.ui.theme.CoralError
@@ -83,6 +93,7 @@ fun AnalysisScreen(
     onToggleFullWidth: () -> Unit = {},
     onPlayFromFen: (String) -> Unit,
     onOpenReviewDeck: () -> Unit,
+    onOpenBoardEditor: (String?) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sidePad = if (fullWidthBoard && state.report != null && state.progress == null) 0.dp else 12.dp
@@ -223,6 +234,7 @@ fun AnalysisScreen(
                         state = state,
                         viewModel = viewModel,
                         onOpenReviewDeck = onOpenReviewDeck,
+                        onOpenBoardEditor = { onOpenBoardEditor(null) },
                     )
                 }
             }
@@ -230,6 +242,130 @@ fun AnalysisScreen(
 
         Spacer(Modifier.height(8.dp))
     }
+
+    if (state.showImportPgnDialog) {
+        ImportPgnDialog(
+            draftText = state.importPgnDraft,
+            errorText = state.importPgnError,
+            onDraftChange = viewModel::updateImportPgnDraft,
+            onFileError = viewModel::setImportPgnError,
+            onImport = viewModel::importAndAnalyzePgn,
+            onDismiss = viewModel::closeImportPgnDialog,
+        )
+    }
+}
+
+@Composable
+private fun ImportPgnDialog(
+    draftText: String,
+    errorText: UiText?,
+    onDraftChange: (String) -> Unit,
+    onFileError: (UiText) -> Unit,
+    onImport: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val filePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            val maxBytes = 2 * 1024 * 1024
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                val bytes = stream.readBytes()
+                require(bytes.size <= maxBytes) { "File too large" }
+                bytes.toString(Charsets.UTF_8)
+            } ?: error("Cannot open file")
+        }.onSuccess { text ->
+            onDraftChange(text)
+        }.onFailure {
+            onFileError(UiText.StringResource(R.string.pgn_err_file_read))
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = {
+            Text(
+                text = stringResource(R.string.pgn_import_dialog_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.pgn_import_dialog_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            filePicker.launch(
+                                arrayOf(
+                                    "application/x-chess-pgn",
+                                    "application/vnd.chess-pgn",
+                                    "text/plain",
+                                    "*/*",
+                                )
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.pgn_pick_file), maxLines = 1, fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val pasted = clipboard.getText()?.text.orEmpty()
+                            if (pasted.isNotBlank()) onDraftChange(pasted)
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.pgn_paste_clipboard), maxLines = 1, fontSize = 12.sp)
+                    }
+                }
+                OutlinedTextField(
+                    value = draftText,
+                    onValueChange = onDraftChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
+                    placeholder = { Text("[White \"...\"]\n1. e4 e5 2. Nf3 Nc6 ...") },
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                )
+                if (errorText != null) {
+                    Text(
+                        text = errorText.asString(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CoralError,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onImport(draftText) },
+                enabled = draftText.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.pgn_import_and_analyze))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -237,6 +373,7 @@ private fun SetupView(
     state: AnalysisUiState,
     viewModel: AnalysisViewModel,
     onOpenReviewDeck: () -> Unit,
+    onOpenBoardEditor: () -> Unit,
 ) {
     if (!state.hasInstalledEngine) {
         Surface(
@@ -286,6 +423,29 @@ private fun SetupView(
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.analysis_review_count, state.dueReviewCount))
             }
+        }
+    }
+
+    // Quick tools row: Import PGN + Board Editor
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = viewModel::openImportPgnDialog,
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.pgn_import_btn), maxLines = 1)
+        }
+        OutlinedButton(
+            onClick = onOpenBoardEditor,
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.editor_open_btn), maxLines = 1)
         }
     }
 

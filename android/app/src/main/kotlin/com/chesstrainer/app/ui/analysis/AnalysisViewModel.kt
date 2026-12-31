@@ -10,9 +10,12 @@ import com.chesstrainer.app.analysis.AnalysisSpeed
 import com.chesstrainer.app.analysis.GameReviewMath
 import com.chesstrainer.app.analysis.GameReviewReport
 import com.chesstrainer.app.analysis.MoveClassification
+import com.chesstrainer.app.analysis.SideSummary
 import com.chesstrainer.app.analysis.VariantState
 import com.chesstrainer.app.chess.ChessBoard
 import com.chesstrainer.app.chess.ChessMove
+import com.chesstrainer.app.chess.PgnImportResult
+import com.chesstrainer.app.chess.PgnImporter
 import com.chesstrainer.app.chess.PgnParser
 import com.chesstrainer.app.data.user.GameAnalysisSummaryEntity
 import com.chesstrainer.app.data.user.ReviewCardEntity
@@ -52,6 +55,10 @@ data class AnalysisUiState(
     val variantWhiteCp: Int? = null,
     val variantBestMoveUci: String? = null,
     val variantPvPreviews: List<String> = emptyList(),
+    // PGN Import dialog
+    val showImportPgnDialog: Boolean = false,
+    val importPgnDraft: String = "",
+    val importPgnError: UiText? = null,
 )
 
 class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
@@ -107,6 +114,106 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
 
     fun updatePgnInput(text: String) {
         _uiState.update { it.copy(pgnInput = text, errorUiText = null) }
+    }
+
+    fun openImportPgnDialog() {
+        _uiState.update {
+            it.copy(
+                showImportPgnDialog = true,
+                importPgnError = null,
+            )
+        }
+    }
+
+    fun closeImportPgnDialog() {
+        _uiState.update { it.copy(showImportPgnDialog = false, importPgnError = null) }
+    }
+
+    fun updateImportPgnDraft(text: String) {
+        _uiState.update { it.copy(importPgnDraft = text, importPgnError = null) }
+    }
+
+    fun setImportPgnError(error: UiText) {
+        _uiState.update { it.copy(importPgnError = error) }
+    }
+
+    fun importAndAnalyzePgn(rawPgn: String) {
+        when (val res = PgnImporter.importPgn(rawPgn)) {
+            is PgnImportResult.Failure -> {
+                _uiState.update {
+                    it.copy(
+                        importPgnDraft = rawPgn,
+                        importPgnError = res.code.toUiText(res.detail),
+                    )
+                }
+            }
+            is PgnImportResult.Success -> {
+                val game = res.game
+                viewModelScope.launch {
+                    userDao.insertSavedGame(game.toSavedGameEntity())
+                }
+                _uiState.update {
+                    it.copy(
+                        showImportPgnDialog = false,
+                        importPgnDraft = "",
+                        importPgnError = null,
+                        pgnInput = game.normalizedPgn,
+                        errorUiText = null,
+                    )
+                }
+                startAnalysis(
+                    initialFen = game.initialFen,
+                    uciMoves = game.uciMoves,
+                    whiteName = game.white,
+                    blackName = game.black,
+                    result = game.result,
+                    eco = game.eco,
+                    openingName = game.openingName,
+                )
+            }
+        }
+    }
+
+    fun openPositionForAnalysis(fen: String) {
+        val parsed = runCatching { ChessBoard.fromFen(fen) }.getOrNull() ?: return
+        cancelAnalysis()
+        cancelVariantAnalysis()
+        val engineName = _uiState.value.engines
+            .firstOrNull { it.id == _uiState.value.selectedEngineId }
+            ?.displayName ?: "tyagas 7.0"
+        positionBoards = listOf(parsed.copy())
+        board = parsed.copy()
+        val singleReport = GameReviewReport(
+            whiteName = "White",
+            blackName = "Black",
+            result = "*",
+            eco = "",
+            openingName = "",
+            engineName = engineName,
+            initialFen = fen,
+            moves = emptyList(),
+            evalHistoryWhiteCp = listOf(0),
+            whiteSummary = SideSummary(accuracy = 0.0, counts = emptyMap()),
+            blackSummary = SideSummary(accuracy = 0.0, counts = emptyMap()),
+        )
+        val initialVariant = VariantState.start(anchorHistoryIndex = 0, baseFen = fen)
+        _uiState.update {
+            it.copy(
+                progress = null,
+                report = singleReport,
+                selectedHistoryIndex = 0,
+                boardVersion = it.boardVersion + 1,
+                flipped = parsed.sideToMove == com.chesstrainer.app.chess.PieceColor.BLACK,
+                variant = initialVariant,
+                variantAnalyzing = false,
+                variantWhiteCp = 0,
+                variantBestMoveUci = null,
+                variantPvPreviews = emptyList(),
+                errorUiText = null,
+                feedbackUiText = null,
+            )
+        }
+        analyzeVariantPosition(fen)
     }
 
     fun selectEngine(engineId: String) {

@@ -20,8 +20,10 @@ import com.chesstrainer.app.data.user.SavedGameEntity
 import com.chesstrainer.app.data.user.UserProfileEntity
 import com.chesstrainer.app.engine.EngineInfo
 import com.chesstrainer.app.engine.EngineLine
+import com.chesstrainer.app.engine.EngineMatchSession
 import com.chesstrainer.app.engine.EnginePlayStyle
 import com.chesstrainer.app.engine.EngineRegistry
+import com.chesstrainer.app.engine.EngineSideConfig
 import com.chesstrainer.app.engine.SearchMode
 import com.chesstrainer.app.ui.i18n.UiText
 import kotlinx.coroutines.Job
@@ -33,6 +35,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+
+enum class PlayGameMode(@param:StringRes val labelRes: Int) {
+    HUMAN_VS_ENGINE(R.string.play_mode_human_vs_engine),
+    ENGINE_VS_ENGINE(R.string.play_mode_engine_vs_engine),
+}
 
 enum class ColorChoice(@param:StringRes val labelRes: Int) {
     WHITE(R.string.common_white),
@@ -101,6 +108,19 @@ data class PlayUiState(
     val coachHint: CoachHint? = null,
     val coachHintLevel: Int = 0, // 0 = none, 1 = gentle piece highlight, 2 = full arrow
     val coachHintLoading: Boolean = false,
+    // Engine vs Engine mode
+    val draftGameMode: PlayGameMode = PlayGameMode.HUMAN_VS_ENGINE,
+    val activeGameMode: PlayGameMode = PlayGameMode.HUMAN_VS_ENGINE,
+    val whiteEngineId: String = EngineRegistry.DEFAULT_ENGINE_ID,
+    val whiteElo: Int? = null,
+    val whitePlayStyle: EnginePlayStyle = EnginePlayStyle.BALANCED,
+    val blackEngineId: String = EngineRegistry.DEFAULT_ENGINE_ID,
+    val blackElo: Int? = null,
+    val blackPlayStyle: EnginePlayStyle = EnginePlayStyle.BALANCED,
+    val draftStartFen: String = "",
+    val eveRunning: Boolean = false,
+    val evePaused: Boolean = false,
+    val eveStarting: Boolean = false,
 )
 
 class PlayViewModel(private val container: AppContainer) : ViewModel() {
@@ -112,6 +132,9 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         private set
 
     private var clockJob: Job? = null
+    private var eveLoopJob: Job? = null
+    private var eveLinesJob: Job? = null
+    private var eveSession: EngineMatchSession? = null
     private var lastTickMs: Long = 0L
     private var lowTimeAlertedWhite = false
     private var lowTimeAlertedBlack = false
@@ -184,6 +207,93 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
 
     fun toggleBlindfold() {
         _uiState.update { it.copy(blindfold = !it.blindfold) }
+    }
+
+    fun selectDraftGameMode(mode: PlayGameMode) {
+        _uiState.update { it.copy(draftGameMode = mode) }
+    }
+
+    fun selectWhiteEngine(engineId: String) {
+        val target = _uiState.value.engines.firstOrNull { it.id == engineId }
+        val clamped = _uiState.value.whiteElo?.let { e ->
+            if (target != null && target.supportsEloLimit) e.coerceIn(target.minElo, target.maxElo) else null
+        }
+        _uiState.update { it.copy(whiteEngineId = engineId, whiteElo = clamped) }
+    }
+
+    fun selectWhiteElo(elo: Int?) {
+        _uiState.update { it.copy(whiteElo = elo) }
+    }
+
+    fun selectWhitePlayStyle(style: EnginePlayStyle) {
+        _uiState.update { it.copy(whitePlayStyle = style) }
+    }
+
+    fun selectBlackEngine(engineId: String) {
+        val target = _uiState.value.engines.firstOrNull { it.id == engineId }
+        val clamped = _uiState.value.blackElo?.let { e ->
+            if (target != null && target.supportsEloLimit) e.coerceIn(target.minElo, target.maxElo) else null
+        }
+        _uiState.update { it.copy(blackEngineId = engineId, blackElo = clamped) }
+    }
+
+    fun selectBlackElo(elo: Int?) {
+        _uiState.update { it.copy(blackElo = elo) }
+    }
+
+    fun selectBlackPlayStyle(style: EnginePlayStyle) {
+        _uiState.update { it.copy(blackPlayStyle = style) }
+    }
+
+    fun updateDraftStartFen(fen: String) {
+        _uiState.update { it.copy(draftStartFen = fen) }
+    }
+
+    private fun disposeEveSession() {
+        eveLoopJob?.cancel()
+        eveLoopJob = null
+        eveLinesJob?.cancel()
+        eveLinesJob = null
+        val old = eveSession
+        eveSession = null
+        old?.dispose()
+    }
+
+    fun pauseEngineMatch() {
+        val st = _uiState.value
+        if (st.activeGameMode != PlayGameMode.ENGINE_VS_ENGINE || !st.eveRunning || st.evePaused) return
+        stopClock()
+        _uiState.update { it.copy(evePaused = true, isThinking = false) }
+        eveLoopJob?.cancel()
+        eveLoopJob = null
+        viewModelScope.launch {
+            eveSession?.stopCurrent()
+        }
+    }
+
+    fun resumeEngineMatch() {
+        val st = _uiState.value
+        if (st.activeGameMode != PlayGameMode.ENGINE_VS_ENGINE || !st.eveRunning || !st.evePaused) return
+        if (st.status.isGameOver || board.status().isGameOver) return
+        val session = eveSession ?: return
+        _uiState.update { it.copy(evePaused = false) }
+        startClockIfTimed()
+        launchEveLoop(session)
+    }
+
+    fun stopEngineMatch() {
+        stopClock()
+        val wasActive = _uiState.value.activeGameMode == PlayGameMode.ENGINE_VS_ENGINE && _uiState.value.eveRunning
+        disposeEveSession()
+        _uiState.update {
+            it.copy(
+                eveRunning = false,
+                evePaused = false,
+                eveStarting = false,
+                isThinking = false,
+                feedbackUiText = if (wasActive) UiText.StringResource(R.string.eve_stopped_msg) else it.feedbackUiText,
+            )
+        }
     }
 
     fun clearCoachHint() {
@@ -332,7 +442,12 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                         )
                     }
                     container.soundAndHaptics.play(SoundEvent.GAME_END)
-                    engineManager.stop()
+                    if (st.activeGameMode == PlayGameMode.ENGINE_VS_ENGINE) {
+                        disposeEveSession()
+                        _uiState.update { it.copy(eveRunning = false, evePaused = false, isThinking = false) }
+                    } else {
+                        engineManager.stop()
+                    }
                     saveGameInternal(statusOverride = timeoutStatus)
                     break
                 } else {
@@ -357,8 +472,13 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
     fun startNewGame() {
         viewModelScope.launch {
             stopClock()
+            disposeEveSession()
             engineManager.stop()
             val st = _uiState.value
+            if (st.draftGameMode == PlayGameMode.ENGINE_VS_ENGINE) {
+                startEngineVsEngineGame(st)
+                return@launch
+            }
             val resolvedColor = when (st.colorChoice) {
                 ColorChoice.WHITE -> PieceColor.WHITE
                 ColorChoice.BLACK -> PieceColor.BLACK
@@ -374,6 +494,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
             _uiState.update {
                 it.copy(
                     boardVersion = it.boardVersion + 1,
+                    activeGameMode = PlayGameMode.HUMAN_VS_ENGINE,
                     playerColor = resolvedColor,
                     flipped = resolvedColor == PieceColor.BLACK,
                     status = GameStatus.Ongoing,
@@ -394,6 +515,9 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                     coachHint = null,
                     coachHintLevel = 0,
                     coachHintLoading = false,
+                    eveRunning = false,
+                    evePaused = false,
+                    eveStarting = false,
                 )
             }
             if (_uiState.value.hasInstalledEngine) {
@@ -406,9 +530,195 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    private fun startEngineVsEngineGame(st: PlayUiState) {
+        val fenToUse = st.draftStartFen.trim().ifEmpty { ChessBoard.STARTPOS_FEN }
+        val startBoard = runCatching { ChessBoard.fromFen(fenToUse) }.getOrElse {
+            _uiState.update { s ->
+                s.copy(
+                    showNewGameSheet = false,
+                    feedbackUiText = UiText.StringResource(R.string.eve_invalid_fen),
+                )
+            }
+            return
+        }
+        val installed = st.engines.filter { it.isInstalled }
+        val whiteInfo = installed.firstOrNull { it.id == st.whiteEngineId } ?: installed.firstOrNull()
+        val blackInfo = installed.firstOrNull { it.id == st.blackEngineId } ?: installed.firstOrNull()
+        if (whiteInfo == null || blackInfo == null) {
+            _uiState.update { s ->
+                s.copy(
+                    showNewGameSheet = false,
+                    feedbackUiText = UiText.StringResource(R.string.play_no_engine_warning),
+                )
+            }
+            return
+        }
+
+        val tc = st.draftTimeControl
+        val initW = if (tc is TimeControl.Timed) tc.initialMs else 0L
+        val initB = if (tc is TimeControl.Timed) tc.initialMs else 0L
+
+        board = startBoard
+        lowTimeAlertedWhite = false
+        lowTimeAlertedBlack = false
+        val (wCap, diffW) = startBoard.capturedPiecesText(PieceColor.WHITE)
+        val (bCap, _) = startBoard.capturedPiecesText(PieceColor.BLACK)
+
+        _uiState.update {
+            it.copy(
+                boardVersion = it.boardVersion + 1,
+                activeGameMode = PlayGameMode.ENGINE_VS_ENGINE,
+                flipped = false,
+                status = startBoard.status(),
+                openingEco = null,
+                openingName = null,
+                sanMoves = emptyList(),
+                lastLine = null,
+                lastWhiteCp = 0,
+                showNewGameSheet = false,
+                feedbackUiText = null,
+                activeTimeControl = tc,
+                whiteTimeMs = initW,
+                blackTimeMs = initB,
+                clockActive = false,
+                whiteCapturedText = wCap,
+                blackCapturedText = bCap,
+                materialDiffWhite = diffW,
+                coachHint = null,
+                coachHintLevel = 0,
+                coachHintLoading = false,
+                eveRunning = false,
+                evePaused = false,
+                eveStarting = true,
+            )
+        }
+
+        val session = EngineMatchSession(
+            whiteSide = EngineSideConfig(
+                info = whiteInfo,
+                limitStrength = whiteInfo.supportsEloLimit && st.whiteElo != null,
+                uciElo = st.whiteElo ?: 2000,
+                playStyle = st.whitePlayStyle,
+            ),
+            blackSide = EngineSideConfig(
+                info = blackInfo,
+                limitStrength = blackInfo.supportsEloLimit && st.blackElo != null,
+                uciElo = st.blackElo ?: 2000,
+                playStyle = st.blackPlayStyle,
+            ),
+            baseConfig = engineManager.config.value,
+        )
+        eveSession = session
+
+        viewModelScope.launch {
+            val started = session.start()
+            if (!started) {
+                if (eveSession === session) eveSession = null
+                session.dispose()
+                _uiState.update {
+                    it.copy(
+                        eveStarting = false,
+                        eveRunning = false,
+                        feedbackUiText = UiText.StringResource(R.string.eve_start_failed),
+                    )
+                }
+                return@launch
+            }
+            eveLinesJob = viewModelScope.launch {
+                session.liveLines.collect { lines ->
+                    val line = lines.firstOrNull() ?: return@collect
+                    val cp = GameReviewMath.scoreToWhiteCp(line, board.sideToMove)
+                    _uiState.update { it.copy(lastLine = line, lastWhiteCp = cp) }
+                }
+            }
+            _uiState.update { it.copy(eveStarting = false, eveRunning = true, evePaused = false) }
+            startClockIfTimed()
+            launchEveLoop(session)
+        }
+    }
+
+    private fun launchEveLoop(session: EngineMatchSession) {
+        eveLoopJob?.cancel()
+        eveLoopJob = viewModelScope.launch {
+            while (isActive && !session.isDisposed) {
+                val st = _uiState.value
+                if (!st.eveRunning || st.evePaused || st.status.isGameOver || board.status().isGameOver) {
+                    break
+                }
+                val side = board.sideToMove
+                val fen = board.initialFen
+                val movesUci = board.moveHistory.map { it.uci }
+                val mode = when (val tc = st.activeTimeControl) {
+                    is TimeControl.Timed -> SearchMode.Clock(
+                        wtimeMs = st.whiteTimeMs.coerceAtLeast(100L),
+                        btimeMs = st.blackTimeMs.coerceAtLeast(100L),
+                        wincMs = tc.incrementMs,
+                        bincMs = tc.incrementMs,
+                    )
+                    is TimeControl.Untimed -> st.thinkingPreset.mode
+                }
+
+                _uiState.update { it.copy(isThinking = true) }
+                val result = session.searchMove(side, fen, movesUci, mode)
+                _uiState.update { it.copy(isThinking = false) }
+
+                if (!isActive || session.isDisposed || _uiState.value.evePaused || _uiState.value.status.isGameOver) {
+                    break
+                }
+                val best = result.bestMove
+                if (best == null) {
+                    stopClock()
+                    disposeEveSession()
+                    _uiState.update {
+                        it.copy(
+                            eveRunning = false,
+                            evePaused = false,
+                            feedbackUiText = UiText.StringResource(R.string.eve_no_move),
+                        )
+                    }
+                    break
+                }
+                val applied = board.makeUciMove(best)
+                if (applied == null) {
+                    stopClock()
+                    disposeEveSession()
+                    _uiState.update {
+                        it.copy(
+                            eveRunning = false,
+                            evePaused = false,
+                            feedbackUiText = UiText.StringResource(R.string.play_engine_illegal_move, best),
+                        )
+                    }
+                    break
+                }
+                if (_uiState.value.activeTimeControl is TimeControl.Timed) {
+                    applyIncrement(side)
+                }
+                val afterStatus = board.status()
+                container.soundAndHaptics.playForMove(
+                    isCapture = applied.san.contains('x'),
+                    isCastle = applied.move.isCastle,
+                    isPromotion = applied.move.promotion != null,
+                    isCheck = applied.san.contains('+') || applied.san.contains('#'),
+                    isGameOver = afterStatus.isGameOver,
+                )
+                syncBoardState()
+                if (afterStatus.isGameOver) {
+                    stopClock()
+                    saveGameInternal(statusOverride = afterStatus)
+                    disposeEveSession()
+                    _uiState.update { it.copy(eveRunning = false, evePaused = false) }
+                    break
+                }
+                delay(120)
+            }
+        }
+    }
+
     fun startFromFen(fen: String) {
         viewModelScope.launch {
             stopClock()
+            disposeEveSession()
             engineManager.stop()
             val parsedBoard = runCatching { ChessBoard.fromFen(fen) }.getOrNull() ?: return@launch
             val userColor = parsedBoard.sideToMove
@@ -418,6 +728,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
             _uiState.update {
                 it.copy(
                     boardVersion = it.boardVersion + 1,
+                    activeGameMode = PlayGameMode.HUMAN_VS_ENGINE,
                     playerColor = userColor,
                     flipped = userColor == PieceColor.BLACK,
                     status = parsedBoard.status(),
@@ -433,6 +744,9 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
                     whiteCapturedText = wCap,
                     blackCapturedText = bCap,
                     materialDiffWhite = diffW,
+                    eveRunning = false,
+                    evePaused = false,
+                    eveStarting = false,
                     feedbackUiText = UiText.StringResource(R.string.play_resumed_from_analysis),
                 )
             }
@@ -444,6 +758,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
 
     fun onPlayerMove(move: ChessMove) {
         val state = _uiState.value
+        if (state.activeGameMode == PlayGameMode.ENGINE_VS_ENGINE) return
         if (state.isThinking || state.status.isGameOver) return
         if (state.hasInstalledEngine && board.sideToMove != state.playerColor) return
 
@@ -586,16 +901,33 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun buildPgn(): String {
-        val state = _uiState.value
+    private fun formatSideNames(state: PlayUiState): Pair<String, String> {
+        if (state.activeGameMode == PlayGameMode.ENGINE_VS_ENGINE) {
+            val wInfo = state.engines.firstOrNull { it.id == state.whiteEngineId }
+            val bInfo = state.engines.firstOrNull { it.id == state.blackEngineId }
+            val wName = buildString {
+                append(wInfo?.displayName ?: "White Engine")
+                if (wInfo?.supportsEloLimit == true && state.whiteElo != null) append(" (${state.whiteElo})")
+            }
+            val bName = buildString {
+                append(bInfo?.displayName ?: "Black Engine")
+                if (bInfo?.supportsEloLimit == true && state.blackElo != null) append(" (${state.blackElo})")
+            }
+            return wName to bName
+        }
         val engineName = state.engines
             .firstOrNull { it.id == state.selectedEngineId }
             ?.displayName ?: "Engine"
-        val (white, black) = if (state.playerColor == PieceColor.WHITE) {
+        return if (state.playerColor == PieceColor.WHITE) {
             "Player" to engineName
         } else {
             engineName to "Player"
         }
+    }
+
+    fun buildPgn(): String {
+        val state = _uiState.value
+        val (white, black) = formatSideNames(state)
         return board.exportPgn(
             whiteName = white,
             blackName = black,
@@ -620,14 +952,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
         if (board.moveHistory.isEmpty()) return
         val state = _uiState.value
         val effectiveStatus = statusOverride ?: state.status
-        val engineName = state.engines
-            .firstOrNull { it.id == state.selectedEngineId }
-            ?.displayName ?: "Engine"
-        val (white, black) = if (state.playerColor == PieceColor.WHITE) {
-            "Player" to engineName
-        } else {
-            engineName to "Player"
-        }
+        val (white, black) = formatSideNames(state)
         val pgn = board.exportPgn(
             whiteName = white,
             blackName = black,
@@ -650,6 +975,7 @@ class PlayViewModel(private val container: AppContainer) : ViewModel() {
 
     override fun onCleared() {
         stopClock()
+        disposeEveSession()
         super.onCleared()
     }
 

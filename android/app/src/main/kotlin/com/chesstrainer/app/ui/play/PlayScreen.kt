@@ -22,11 +22,15 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FlipCameraAndroid
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
@@ -86,15 +90,17 @@ fun PlayScreen(
     boardTheme: BoardTheme = BoardTheme.CHESS_GREEN,
     onToggleFullWidth: () -> Unit = {},
     onAnalyzeGame: (String) -> Unit = {},
+    onOpenBoardEditor: (String?) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     val effectiveFullWidth = fullWidthBoard || state.fullWidthBoard
     val boardSidePad = if (effectiveFullWidth) 0.dp else 12.dp
+    val isEve = state.activeGameMode == PlayGameMode.ENGINE_VS_ENGINE
 
     val selectedEngine = state.engines.firstOrNull { it.id == state.selectedEngineId }
     val engineDisplay = buildString {
-        append(selectedEngine?.displayName ?: "tyagas")
+        append(selectedEngine?.displayName ?: "tyagas 7.0")
         if (selectedEngine?.supportsEloLimit == true && state.selectedElo != null) {
             append(" (${state.selectedElo})")
         }
@@ -103,12 +109,36 @@ fun PlayScreen(
         }
     }
 
+    val whiteEngineLabel = run {
+        val eng = state.engines.firstOrNull { it.id == state.whiteEngineId }
+        buildString {
+            append(eng?.displayName ?: "tyagas 7.0")
+            if (eng?.supportsEloLimit == true && state.whiteElo != null) append(" (${state.whiteElo})")
+            if (eng?.supportsPlayStyle == true && state.whitePlayStyle != EnginePlayStyle.BALANCED) {
+                append(" • ${stringResource(state.whitePlayStyle.labelRes)}")
+            }
+        }
+    }
+    val blackEngineLabel = run {
+        val eng = state.engines.firstOrNull { it.id == state.blackEngineId }
+        buildString {
+            append(eng?.displayName ?: "tyagas 7.0")
+            if (eng?.supportsEloLimit == true && state.blackElo != null) append(" (${state.blackElo})")
+            if (eng?.supportsPlayStyle == true && state.blackPlayStyle != EnginePlayStyle.BALANCED) {
+                append(" • ${stringResource(state.blackPlayStyle.labelRes)}")
+            }
+        }
+    }
+
     val topColor = if (state.flipped) PieceColor.WHITE else PieceColor.BLACK
     val bottomColor = topColor.opposite()
     val playerLabel = stringResource(R.string.common_player)
 
-    fun labelForColor(c: PieceColor): String =
-        if (c == state.playerColor) playerLabel else engineDisplay
+    fun labelForColor(c: PieceColor): String = when {
+        isEve -> if (c == PieceColor.WHITE) whiteEngineLabel else blackEngineLabel
+        c == state.playerColor -> playerLabel
+        else -> engineDisplay
+    }
 
     fun capturedForColor(c: PieceColor): Pair<String, Int> {
         val text = if (c == PieceColor.WHITE) state.whiteCapturedText else state.blackCapturedText
@@ -212,6 +242,13 @@ fun PlayScreen(
                     }
                 }
 
+                IconButton(onClick = { onOpenBoardEditor(viewModel.board.toFen()) }) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = stringResource(R.string.editor_open_btn),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 IconButton(onClick = viewModel::toggleBlindfold) {
                     Icon(
                         imageVector = if (state.blindfold) Icons.Default.VisibilityOff else Icons.Default.Visibility,
@@ -259,7 +296,7 @@ fun PlayScreen(
         } else {
             emptyList()
         }
-        val showBar = state.showEvalBarInPlay && !isTimed
+        val showBar = isEve || (state.showEvalBarInPlay && !isTimed)
         if (showBar) {
             Row(
                 modifier = Modifier
@@ -277,7 +314,7 @@ fun PlayScreen(
                     board = viewModel.board,
                     boardVersion = state.boardVersion,
                     flipped = state.flipped,
-                    interactive = !state.isThinking && !state.status.isGameOver,
+                    interactive = !isEve && !state.isThinking && !state.status.isGameOver,
                     hintSquare = hintSquare,
                     arrows = hintArrows,
                     cornerRadiusDp = if (effectiveFullWidth) 0.dp else 10.dp,
@@ -292,7 +329,7 @@ fun PlayScreen(
                 board = viewModel.board,
                 boardVersion = state.boardVersion,
                 flipped = state.flipped,
-                interactive = !state.isThinking && !state.status.isGameOver,
+                interactive = !isEve && !state.isThinking && !state.status.isGameOver,
                 hintSquare = hintSquare,
                 arrows = hintArrows,
                 cornerRadiusDp = if (effectiveFullWidth) 0.dp else 10.dp,
@@ -358,6 +395,63 @@ fun PlayScreen(
             isTurn = !state.status.isGameOver && viewModel.board.sideToMove == bottomColor,
             horizontalPad = if (effectiveFullWidth) 10.dp else 12.dp,
         )
+
+        // Engine vs Engine playback controls
+        if (isEve && (state.eveRunning || state.eveStarting)) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (state.eveStarting) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text(
+                            text = stringResource(R.string.eve_starting),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Button(
+                            onClick = {
+                                if (state.evePaused) viewModel.resumeEngineMatch()
+                                else viewModel.pauseEngineMatch()
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = if (state.evePaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(
+                                    if (state.evePaused) R.string.eve_resume else R.string.eve_pause
+                                ),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = viewModel::stopEngineMatch,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.eve_stop), maxLines = 1)
+                    }
+                }
+            }
+        }
 
         // Status banner if game over
         if (state.status.isGameOver) {
@@ -549,11 +643,23 @@ fun PlayScreen(
     if (state.showNewGameSheet) {
         NewGameSheet(
             state = state,
+            onGameMode = viewModel::selectDraftGameMode,
             onColorChoice = viewModel::selectColorChoice,
             onPreset = viewModel::selectThinkingPreset,
             onEloSelected = viewModel::selectElo,
             onPlayStyleSelected = viewModel::selectPlayStyle,
             onEngine = viewModel::selectEngine,
+            onWhiteEngine = viewModel::selectWhiteEngine,
+            onWhiteElo = viewModel::selectWhiteElo,
+            onWhitePlayStyle = viewModel::selectWhitePlayStyle,
+            onBlackEngine = viewModel::selectBlackEngine,
+            onBlackElo = viewModel::selectBlackElo,
+            onBlackPlayStyle = viewModel::selectBlackPlayStyle,
+            onStartFenChange = viewModel::updateDraftStartFen,
+            onOpenBoardEditor = {
+                viewModel.closeNewGameDialog()
+                onOpenBoardEditor(state.draftStartFen.ifBlank { null })
+            },
             onTimeControl = viewModel::selectDraftTimeControl,
             onSelectCustomTime = viewModel::selectCustomTimeMode,
             onCustomTimeChange = viewModel::updateCustomTime,
@@ -649,11 +755,20 @@ private fun PlayerStrip(
 @Composable
 private fun NewGameSheet(
     state: PlayUiState,
+    onGameMode: (PlayGameMode) -> Unit,
     onColorChoice: (ColorChoice) -> Unit,
     onPreset: (ThinkingPreset) -> Unit,
     onEloSelected: (Int?) -> Unit,
     onPlayStyleSelected: (EnginePlayStyle) -> Unit,
     onEngine: (String) -> Unit,
+    onWhiteEngine: (String) -> Unit,
+    onWhiteElo: (Int?) -> Unit,
+    onWhitePlayStyle: (EnginePlayStyle) -> Unit,
+    onBlackEngine: (String) -> Unit,
+    onBlackElo: (Int?) -> Unit,
+    onBlackPlayStyle: (EnginePlayStyle) -> Unit,
+    onStartFenChange: (String) -> Unit,
+    onOpenBoardEditor: () -> Unit,
     onTimeControl: (TimeControl) -> Unit,
     onSelectCustomTime: () -> Unit,
     onCustomTimeChange: (minutes: Int, incrementSec: Int) -> Unit,
@@ -664,6 +779,7 @@ private fun NewGameSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var minText by remember(state.customMinutes) { mutableStateOf(state.customMinutes.toString()) }
     var incText by remember(state.customIncrementSec) { mutableStateOf(state.customIncrementSec.toString()) }
+    val isEveDraft = state.draftGameMode == PlayGameMode.ENGINE_VS_ENGINE
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -684,69 +800,55 @@ private fun NewGameSheet(
                 fontWeight = FontWeight.Bold,
             )
 
-            // Engine selection
-            if (state.engines.isNotEmpty()) {
-                SectionLabel(stringResource(R.string.play_opponent_engine))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    state.engines.forEach { engine ->
-                        FilterChip(
-                            selected = state.selectedEngineId == engine.id,
-                            onClick = { onEngine(engine.id) },
-                            label = {
-                                Text(
-                                    if (engine.isInstalled) engine.displayName
-                                    else stringResource(R.string.play_engine_missing_suffix, engine.displayName)
-                                )
-                            },
-                        )
-                    }
+            // Mode switcher: Human vs Engine | Engine vs Engine
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PlayGameMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = state.draftGameMode == mode,
+                        onClick = { onGameMode(mode) },
+                        label = { Text(stringResource(mode.labelRes), maxLines = 1) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
 
-            // Elo Limit (engine-aware: 1000..2700 for tyagas 6.0, 1350..2500 for Stockfish)
-            val activeEngine = state.engines.firstOrNull { it.id == state.selectedEngineId }
-            if (activeEngine?.supportsEloLimit == true) {
-                val fullStrengthLabel = stringResource(R.string.play_full_strength)
-                val eloOptions: List<Pair<String, Int?>> = if (activeEngine.id == "tyagas") {
-                    listOf(1000, 1200, 1500, 1800, 2100, 2400, 2700)
-                        .map { "$it" to it } + (fullStrengthLabel to null)
-                } else {
-                    listOf(1350, 1600, 1900, 2200, 2500)
-                        .map { "$it" to it } + (fullStrengthLabel to null)
-                }
-                SectionLabel(stringResource(R.string.play_engine_strength))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    eloOptions.forEach { (label, elo) ->
-                        FilterChip(
-                            selected = state.selectedElo == elo,
-                            onClick = { onEloSelected(elo) },
-                            label = { Text(label) },
-                        )
-                    }
-                }
-            }
-
-            // tyagas 6.0 PlayStyle selector
-            if (activeEngine?.supportsPlayStyle == true) {
-                SectionLabel(stringResource(R.string.play_style_section))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    EnginePlayStyle.entries.forEach { style ->
-                        FilterChip(
-                            selected = state.playStyle == style,
-                            onClick = { onPlayStyleSelected(style) },
-                            label = { Text(stringResource(style.labelRes)) },
-                        )
-                    }
-                }
+            if (isEveDraft) {
+                EngineSidePicker(
+                    title = stringResource(R.string.eve_white_engine),
+                    engines = state.engines,
+                    selectedEngineId = state.whiteEngineId,
+                    selectedElo = state.whiteElo,
+                    selectedStyle = state.whitePlayStyle,
+                    onEngine = onWhiteEngine,
+                    onElo = onWhiteElo,
+                    onStyle = onWhitePlayStyle,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                EngineSidePicker(
+                    title = stringResource(R.string.eve_black_engine),
+                    engines = state.engines,
+                    selectedEngineId = state.blackEngineId,
+                    selectedElo = state.blackElo,
+                    selectedStyle = state.blackPlayStyle,
+                    onEngine = onBlackEngine,
+                    onElo = onBlackElo,
+                    onStyle = onBlackPlayStyle,
+                )
+            } else {
+                // Human vs Engine opponent selection
+                EngineSidePicker(
+                    title = stringResource(R.string.play_opponent_engine),
+                    engines = state.engines,
+                    selectedEngineId = state.selectedEngineId,
+                    selectedElo = state.selectedElo,
+                    selectedStyle = state.playStyle,
+                    onEngine = onEngine,
+                    onElo = onEloSelected,
+                    onStyle = onPlayStyleSelected,
+                )
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -846,44 +948,67 @@ private fun NewGameSheet(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-            // Color selection
-            SectionLabel(stringResource(R.string.play_your_side))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ColorChoice.entries.forEach { choice ->
-                    FilterChip(
-                        selected = state.colorChoice == choice,
-                        onClick = { onColorChoice(choice) },
-                        label = { Text(stringResource(choice.labelRes)) },
-                        modifier = Modifier.weight(1f),
-                    )
+            if (isEveDraft) {
+                SectionLabel(stringResource(R.string.eve_start_fen_label))
+                OutlinedTextField(
+                    value = state.draftStartFen,
+                    onValueChange = onStartFenChange,
+                    placeholder = { Text(stringResource(R.string.eve_start_fen_hint)) },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                // Color selection
+                SectionLabel(stringResource(R.string.play_your_side))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ColorChoice.entries.forEach { choice ->
+                        FilterChip(
+                            selected = state.colorChoice == choice,
+                            onClick = { onColorChoice(choice) },
+                            label = { Text(stringResource(choice.labelRes)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
 
-            // Blindfold toggle
-            Row(
+            OutlinedButton(
+                onClick = onOpenBoardEditor,
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.play_blindfold_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(
-                        text = stringResource(R.string.play_blindfold_subtitle),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.editor_open_btn))
+            }
+
+            // Blindfold toggle
+            if (!isEveDraft) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.play_blindfold_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = stringResource(R.string.play_blindfold_subtitle),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = state.blindfold,
+                        onCheckedChange = { onToggleBlindfold() },
                     )
                 }
-                Switch(
-                    checked = state.blindfold,
-                    onCheckedChange = { onToggleBlindfold() },
-                )
             }
 
             Spacer(Modifier.height(4.dp))
@@ -893,7 +1018,83 @@ private fun NewGameSheet(
                     .fillMaxWidth()
                     .height(50.dp),
             ) {
-                Text(stringResource(R.string.play_start_game), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(if (isEveDraft) R.string.eve_start_match else R.string.play_start_game),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EngineSidePicker(
+    title: String,
+    engines: List<com.chesstrainer.app.engine.EngineInfo>,
+    selectedEngineId: String,
+    selectedElo: Int?,
+    selectedStyle: EnginePlayStyle,
+    onEngine: (String) -> Unit,
+    onElo: (Int?) -> Unit,
+    onStyle: (EnginePlayStyle) -> Unit,
+) {
+    if (engines.isEmpty()) return
+    SectionLabel(title)
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        engines.forEach { engine ->
+            FilterChip(
+                selected = selectedEngineId == engine.id,
+                onClick = { onEngine(engine.id) },
+                label = {
+                    Text(
+                        if (engine.isInstalled) engine.displayName
+                        else stringResource(R.string.play_engine_missing_suffix, engine.displayName)
+                    )
+                },
+            )
+        }
+    }
+
+    val activeEngine = engines.firstOrNull { it.id == selectedEngineId }
+    if (activeEngine?.supportsEloLimit == true) {
+        val fullStrengthLabel = stringResource(R.string.play_full_strength)
+        val eloOptions: List<Pair<String, Int?>> = if (activeEngine.id == "tyagas") {
+            listOf(1000, 1200, 1500, 1800, 2100, 2400, 2700)
+                .map { "$it" to it } + (fullStrengthLabel to null)
+        } else {
+            listOf(1350, 1600, 1900, 2200, 2500)
+                .map { "$it" to it } + (fullStrengthLabel to null)
+        }
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            eloOptions.forEach { (label, elo) ->
+                FilterChip(
+                    selected = selectedElo == elo,
+                    onClick = { onElo(elo) },
+                    label = { Text(label) },
+                )
+            }
+        }
+    }
+
+    // tyagas 7.0 PlayStyle selector
+    if (activeEngine?.supportsPlayStyle == true) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            EnginePlayStyle.entries.forEach { style ->
+                FilterChip(
+                    selected = selectedStyle == style,
+                    onClick = { onStyle(style) },
+                    label = { Text(stringResource(style.labelRes)) },
+                )
             }
         }
     }

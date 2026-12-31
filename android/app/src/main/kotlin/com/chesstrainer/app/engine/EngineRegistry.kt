@@ -22,7 +22,7 @@ class EngineRegistry(private val context: Context) {
         result.add(
             EngineInfo(
                 id = DEFAULT_ENGINE_ID,
-                displayName = "tyagas NNUE",
+                displayName = "tyagas 7.0",
                 fileName = "libtyagas.so",
                 path = tyagasFile.absolutePath,
                 isInstalled = tyagasFile.exists(),

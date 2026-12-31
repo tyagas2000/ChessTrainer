@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chesstrainer.app.ui.analysis.AnalysisScreen
 import com.chesstrainer.app.ui.analysis.AnalysisViewModel
+import com.chesstrainer.app.ui.editor.BoardEditorScreen
 import com.chesstrainer.app.ui.engines.EnginesScreen
 import com.chesstrainer.app.ui.engines.EnginesViewModel
 import com.chesstrainer.app.ui.play.PlayScreen
@@ -93,6 +94,8 @@ fun ChessTrainerApp(container: AppContainer) {
     ChessTrainerTheme(themeMode = themeMode) {
         var currentTab by rememberSaveable { mutableStateOf(AppTab.PLAY) }
         var trainingSubMode by rememberSaveable { mutableStateOf(TrainingSubMode.PUZZLE) }
+        var showBoardEditor by rememberSaveable { mutableStateOf(false) }
+        var boardEditorInitialFen by rememberSaveable { mutableStateOf<String?>(null) }
 
         val trainingFactory = remember(container) {
             object : ViewModelProvider.Factory {
@@ -143,7 +146,23 @@ fun ChessTrainerApp(container: AppContainer) {
             },
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                when (currentTab) {
+                if (showBoardEditor) {
+                    BoardEditorScreen(
+                        initialFen = boardEditorInitialFen,
+                        boardTheme = boardTheme,
+                        onBack = { showBoardEditor = false },
+                        onPlayFromFen = { fen ->
+                            showBoardEditor = false
+                            playViewModel.startFromFen(fen)
+                            currentTab = AppTab.PLAY
+                        },
+                        onAnalyzeFen = { fen ->
+                            showBoardEditor = false
+                            analysisViewModel.openPositionForAnalysis(fen)
+                            currentTab = AppTab.ANALYSIS
+                        },
+                    )
+                } else when (currentTab) {
                     AppTab.PLAY -> PlayScreen(
                         viewModel = playViewModel,
                         fullWidthBoard = fullWidthBoard,
@@ -152,6 +171,10 @@ fun ChessTrainerApp(container: AppContainer) {
                         onAnalyzeGame = { pgn ->
                             currentTab = AppTab.ANALYSIS
                             analysisViewModel.analyzeRawPgn(pgn)
+                        },
+                        onOpenBoardEditor = { fen ->
+                            boardEditorInitialFen = fen
+                            showBoardEditor = true
                         },
                     )
                     AppTab.PUZZLE -> TrainingHubScreen(
@@ -179,6 +202,10 @@ fun ChessTrainerApp(container: AppContainer) {
                             puzzleViewModel.setMode(PuzzleMode.REVIEW_DECK)
                             trainingSubMode = TrainingSubMode.REVIEW
                             currentTab = AppTab.PUZZLE
+                        },
+                        onOpenBoardEditor = { fen ->
+                            boardEditorInitialFen = fen
+                            showBoardEditor = true
                         },
                     )
                     AppTab.STATS -> StatsScreen(
