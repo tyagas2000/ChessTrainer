@@ -30,6 +30,8 @@ Download the latest signed `arm64-v8a` release APK (Android 8.0+ / API 26+) from
 
 ### Install & Auto-Update via Obtainium
 
+[![Get it on Obtainium](https://img.shields.io/badge/Get_it_on-Obtainium-834BFF?style=for-the-badge&logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tyagas2000/ChessTrainer)
+
 - **One-click:** [Add ChessTrainer to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tyagas2000/ChessTrainer)
 - **Manual:** Open [Obtainium](https://github.com/ImranR98/Obtainium) → **Add App** → paste `https://github.com/tyagas2000/ChessTrainer` → **Add**
 
