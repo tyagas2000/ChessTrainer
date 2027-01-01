@@ -8,6 +8,7 @@
 - **Companion Engine:** [tyagas 8.0](https://github.com/tyagas2000/tyagas) (pure Rust `KB8 + OB8 512x2` NNUE chess engine, ARM64 NEON SIMD)
 - **App License:** [MIT](LICENSE)
 - **Bundled Engines & Datasets:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) (GPLv3 engines executed as separate UCI processes; CC0 Lichess data)
+- **Privacy Policy:** [PRIVACY.md](PRIVACY.md) (fully offline, zero data collection)
 
 ---
 
