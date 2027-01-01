@@ -523,4 +523,29 @@
     <string name="eve_invalid_fen">Invalid starting FEN provided for engine match.</string>
     <string name="eve_start_failed">Failed to start one or both UCI engine processes.</string>
     <string name="eve_no_move">An engine stopped returning moves.</string>
+
+    <!-- About & Open Source Licenses -->
+    <string name="about_title">About &amp; Licenses</string>
+    <string name="about_entry_subtitle">Version details, Privacy Policy, GPLv3 engine source links, and full offline license texts.</string>
+    <string name="about_open_button">Open About &amp; Licenses</string>
+    <string name="about_version_format">Version %1$s (%2$d)</string>
+    <string name="about_app_summary">Fully offline chess training, analysis, and multi-engine app with zero data collection.</string>
+    <string name="about_source_code">Source Code</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_read_mit_offline">Read MIT License (Offline)</string>
+    <string name="about_read_gplv3_offline">Read Full GNU GPL v3.0 (Offline)</string>
+    <string name="about_view_license">License</string>
+    <string name="about_section_engines">Bundled Chess Engines (GPLv3)</string>
+    <string name="about_gpl_process_notice">All bundled UCI chess engines run as separate standalone OS processes communicating over standard input/output. Corresponding open-source code is available at the repository links below.</string>
+    <string name="about_engine_tyagas_note">Custom Rust KB8 + OB8 512x2 NNUE engine with ARM64 NEON SIMD.</string>
+    <string name="about_engine_stockfish_note">Official C++ NNUE engine with embedded neural network weights.</string>
+    <string name="about_engine_weiss_note">Lightweight C UCI engine (transposition.c uses POSIX posix_memalign for Android API 26).</string>
+    <string name="about_section_assets">Datasets &amp; Visual Assets</string>
+    <string name="about_asset_puzzles_note">Filtered offline puzzle collection (Popularity ≥ 85, NbPlays ≥ 200).</string>
+    <string name="about_asset_openings_note">ECO opening classification database indexed by normalized EPD.</string>
+    <string name="about_asset_pieces_note">Original procedural vector piece silhouettes drawn on Compose Canvas.</string>
+    <string name="about_section_libraries">Open Source Libraries</string>
+    <string name="about_doc_gplv3_title">GNU GPL v3.0</string>
+    <string name="about_doc_mit_title">MIT License</string>
+    <string name="about_license_load_error">Unable to load license text.</string>
 </resources>

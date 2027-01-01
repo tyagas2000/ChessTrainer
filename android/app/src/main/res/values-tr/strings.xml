@@ -523,4 +523,29 @@
     <string name="eve_invalid_fen">Motor maçı için geçersiz başlangıç FEN girildi.</string>
     <string name="eve_start_failed">Bir veya her iki UCI motor süreci başlatılamadı.</string>
     <string name="eve_no_move">Motor hamle döndürmeyi durdurdu.</string>
+
+    <!-- About & Open Source Licenses -->
+    <string name="about_title">Hakkında ve Lisanslar</string>
+    <string name="about_entry_subtitle">Sürüm bilgileri, Gizlilik Politikası, GPLv3 motor kaynak bağlantıları ve çevrimdışı tam lisans metinleri.</string>
+    <string name="about_open_button">Hakkında ve Lisansları Aç</string>
+    <string name="about_version_format">Sürüm %1$s (%2$d)</string>
+    <string name="about_app_summary">Tamamen çevrimdışı çalışan, veri toplamayan satranç eğitimi, analiz ve çoklu motor uygulaması.</string>
+    <string name="about_source_code">Kaynak Kodu</string>
+    <string name="about_privacy_policy">Gizlilik Politikası</string>
+    <string name="about_read_mit_offline">MIT Lisansını Oku (Çevrimdışı)</string>
+    <string name="about_read_gplv3_offline">Tam GNU GPL v3.0 Oku (Çevrimdışı)</string>
+    <string name="about_view_license">Lisans</string>
+    <string name="about_section_engines">Gömülü Satranç Motorları (GPLv3)</string>
+    <string name="about_gpl_process_notice">Tüm gömülü UCI satranç motorları standart girdi/çıktı üzerinden haberleşen ayrı bağımsız süreçler olarak çalıştırılır. İlgili açık kaynak kodlarına aşağıdaki bağlantılardan ulaşabilirsiniz.</string>
+    <string name="about_engine_tyagas_note">ARM64 NEON SIMD destekli özel Rust KB8 + OB8 512x2 NNUE motoru.</string>
+    <string name="about_engine_stockfish_note">Gömülü sinir ağı ağırlıklı resmi C++ NNUE motoru.</string>
+    <string name="about_engine_weiss_note">Hafif C UCI motoru (Android API 26 için transposition.c dosyasında posix_memalign uyarlaması).</string>
+    <string name="about_section_assets">Veri Setleri ve Görsel Varlıklar</string>
+    <string name="about_asset_puzzles_note">Filtrelenmiş çevrimdışı bulmaca koleksiyonu (Popularity ≥ 85, NbPlays ≥ 200).</string>
+    <string name="about_asset_openings_note">Normalize EPD ile indekslenmiş ECO açılış sınıflandırma veritabanı.</string>
+    <string name="about_asset_pieces_note">Compose Canvas ile çizilen özgün prosedürel vektör taş siluetleri.</string>
+    <string name="about_section_libraries">Açık Kaynak Kütüphaneler</string>
+    <string name="about_doc_gplv3_title">GNU GPL v3.0</string>
+    <string name="about_doc_mit_title">MIT Lisansı</string>
+    <string name="about_license_load_error">Lisans metni yüklenemedi.</string>
 </resources>

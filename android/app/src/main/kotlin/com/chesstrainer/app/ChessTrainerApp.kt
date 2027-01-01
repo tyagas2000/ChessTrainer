@@ -50,6 +50,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.chesstrainer.app.ui.about.AboutLicensesScreen
 import com.chesstrainer.app.ui.analysis.AnalysisScreen
 import com.chesstrainer.app.ui.analysis.AnalysisViewModel
 import com.chesstrainer.app.ui.editor.BoardEditorScreen
@@ -103,6 +104,7 @@ fun ChessTrainerApp(container: AppContainer) {
         var trainingSubMode by rememberSaveable { mutableStateOf(TrainingSubMode.PUZZLE) }
         var showBoardEditor by rememberSaveable { mutableStateOf(false) }
         var boardEditorInitialFen by rememberSaveable { mutableStateOf<String?>(null) }
+        var showAboutLicenses by rememberSaveable { mutableStateOf(false) }
 
         val trainingFactory = remember(container) {
             object : ViewModelProvider.Factory {
@@ -149,12 +151,20 @@ fun ChessTrainerApp(container: AppContainer) {
                 CompactBottomBar(
                     themeMode = themeMode,
                     currentTab = currentTab,
-                    onSelectTab = { currentTab = it },
+                    onSelectTab = {
+                        showBoardEditor = false
+                        showAboutLicenses = false
+                        currentTab = it
+                    },
                 )
             },
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                if (showBoardEditor) {
+                if (showAboutLicenses) {
+                    AboutLicensesScreen(
+                        onBack = { showAboutLicenses = false },
+                    )
+                } else if (showBoardEditor) {
                     BoardEditorScreen(
                         initialFen = boardEditorInitialFen,
                         boardTheme = boardTheme,
@@ -224,7 +234,10 @@ fun ChessTrainerApp(container: AppContainer) {
                             currentTab = AppTab.PUZZLE
                         },
                     )
-                    AppTab.ENGINES -> EnginesScreen(enginesViewModel)
+                    AppTab.ENGINES -> EnginesScreen(
+                        viewModel = enginesViewModel,
+                        onOpenAboutLicenses = { showAboutLicenses = true },
+                    )
                 }
             }
         }
