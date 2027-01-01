@@ -1,7 +1,7 @@
 # ARM64 (`arm64-v8a`) UCI Motor İkili Dosyaları (16 KB Hizalı)
 
 Bu klasördeki tüm UCI ikilileri **Android 15+ 16 KB bellek sayfası (`Align = 0x4000`)** uyumlu olarak derlenmelidir:
-- `libtyagas.so` — Özel Rust + NEON NNUE motoru (`~/Chessbot`, **tyagas 6.0**, GPLv3)
+- `libtyagas.so` — Özel Rust + NEON `KB8 + OB8 512x2` NNUE motoru (`~/Chessbot`, **tyagas 8.0**, GPLv3)
 - `libstockfish.so` — Resmi Stockfish C++ NNUE motoru (gömülü ağ ile, `UCI_LimitStrength` / `UCI_Elo` destekli, GPLv3)
 - `libweiss.so` — Hafif ve hızlı açık kaynak C UCI motoru (Weiss, GPLv3)
 

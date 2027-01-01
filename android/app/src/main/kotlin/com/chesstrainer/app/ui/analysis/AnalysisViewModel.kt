@@ -180,7 +180,7 @@ class AnalysisViewModel(private val container: AppContainer) : ViewModel() {
         cancelVariantAnalysis()
         val engineName = _uiState.value.engines
             .firstOrNull { it.id == _uiState.value.selectedEngineId }
-            ?.displayName ?: "tyagas 7.0"
+            ?.displayName ?: "tyagas 8.0"
         positionBoards = listOf(parsed.copy())
         board = parsed.copy()
         val singleReport = GameReviewReport(

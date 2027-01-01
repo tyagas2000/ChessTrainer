@@ -71,7 +71,7 @@
     <string name="engine_source_tcp">TCP</string>
 
     <!-- Engine Descriptions & Health Messages -->
-    <string name="engine_desc_tyagas">Custom Rust + NEON 512x2 OB8 NNUE engine (v7.0, Elo &amp; PlayStyle supported)</string>
+    <string name="engine_desc_tyagas">Custom Rust KB8 + OB8 512x2 NNUE engine (v8.0, ARM64 NEON SIMD, Elo &amp; PlayStyle)</string>
     <string name="engine_desc_stockfish">Official Stockfish C++ NNUE engine (Elo limit supported)</string>
     <string name="engine_desc_weiss">Lightweight &amp; fast open-source C UCI engine</string>
     <string name="engine_desc_auto_discovered">Auto-discovered local UCI engine (%1$s)</string>

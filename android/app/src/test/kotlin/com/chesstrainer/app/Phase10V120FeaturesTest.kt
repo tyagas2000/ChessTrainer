@@ -245,7 +245,7 @@ class Phase10V120FeaturesTest {
 
         val sharedInfo = EngineInfo(
             id = "tyagas",
-            displayName = "tyagas 7.0",
+            displayName = "tyagas 8.0",
             fileName = "libtyagas.so",
             path = "/mock/libtyagas.so",
             isInstalled = true,
@@ -272,7 +272,7 @@ class Phase10V120FeaturesTest {
             processFactory = { info ->
                 val idx = spawnCounter.incrementAndGet()
                 val moves = if (idx == 1) ArrayDeque(listOf("e2e4", "g1f3")) else ArrayDeque(listOf("e7e5"))
-                val fake = FakeUciTransport(moves, "tyagas 7.0 Mock #$idx")
+                val fake = FakeUciTransport(moves, "tyagas 8.0 Mock #$idx")
                 spawned.add(fake)
                 UciEngineProcess(info, transportFactory = { fake })
             },

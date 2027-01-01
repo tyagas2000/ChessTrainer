@@ -100,7 +100,7 @@ fun PlayScreen(
 
     val selectedEngine = state.engines.firstOrNull { it.id == state.selectedEngineId }
     val engineDisplay = buildString {
-        append(selectedEngine?.displayName ?: "tyagas 7.0")
+        append(selectedEngine?.displayName ?: "tyagas 8.0")
         if (selectedEngine?.supportsEloLimit == true && state.selectedElo != null) {
             append(" (${state.selectedElo})")
         }
@@ -112,7 +112,7 @@ fun PlayScreen(
     val whiteEngineLabel = run {
         val eng = state.engines.firstOrNull { it.id == state.whiteEngineId }
         buildString {
-            append(eng?.displayName ?: "tyagas 7.0")
+            append(eng?.displayName ?: "tyagas 8.0")
             if (eng?.supportsEloLimit == true && state.whiteElo != null) append(" (${state.whiteElo})")
             if (eng?.supportsPlayStyle == true && state.whitePlayStyle != EnginePlayStyle.BALANCED) {
                 append(" • ${stringResource(state.whitePlayStyle.labelRes)}")
@@ -122,7 +122,7 @@ fun PlayScreen(
     val blackEngineLabel = run {
         val eng = state.engines.firstOrNull { it.id == state.blackEngineId }
         buildString {
-            append(eng?.displayName ?: "tyagas 7.0")
+            append(eng?.displayName ?: "tyagas 8.0")
             if (eng?.supportsEloLimit == true && state.blackElo != null) append(" (${state.blackElo})")
             if (eng?.supportsPlayStyle == true && state.blackPlayStyle != EnginePlayStyle.BALANCED) {
                 append(" • ${stringResource(state.blackPlayStyle.labelRes)}")
@@ -1083,7 +1083,7 @@ private fun EngineSidePicker(
         }
     }
 
-    // tyagas 7.0 PlayStyle selector
+    // tyagas 8.0 PlayStyle selector
     if (activeEngine?.supportsPlayStyle == true) {
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),

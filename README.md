@@ -5,7 +5,7 @@
 **ChessTrainer** is a fully offline **Kotlin + Jetpack Compose (Material 3)** Android app combining multi-engine UCI play, Chess.com-style Game Review, live variation analysis, spaced-repetition training, and a local puzzle and opening database.
 
 - **Download APK:** [GitHub Releases](https://github.com/tyagas2000/ChessTrainer/releases)
-- **Companion Engine:** [tyagas 7.0](https://github.com/tyagas2000/tyagas) (pure Rust `512x2 OB8` NNUE chess engine)
+- **Companion Engine:** [tyagas 8.0](https://github.com/tyagas2000/tyagas) (pure Rust `KB8 + OB8 512x2` NNUE chess engine, ARM64 NEON SIMD)
 - **App License:** [MIT](LICENSE)
 - **Bundled Engines & Datasets:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) (GPLv3 engines executed as separate UCI processes; CC0 Lichess data)
 
@@ -49,7 +49,7 @@ Download the latest signed `arm64-v8a` release APK (Android 8.0+ / API 26+) from
 
 2. **Multi-Engine UCI Layer**
    - Bundled ARM64 (`arm64-v8a`, 16 KB page-size aligned):
-     - **[tyagas 7.0](https://github.com/tyagas2000/tyagas) (`libtyagas.so`)** — Custom Rust + NEON `512x2 OB8` NNUE engine (`UCI_Elo` 1000–3000, `PlayStyle`: *Balanced*, *Aggressive*, *Solid*, *Tactical*).
+     - **[tyagas 8.0](https://github.com/tyagas2000/tyagas) (`libtyagas.so`)** — Custom Rust `KB8 + OB8 512x2` NNUE engine with ARM64 NEON SIMD (`UCI_Elo` 1000–3000, `PlayStyle`: *Balanced*, *Aggressive*, *Solid*, *Tactical*).
      - **Stockfish (`libstockfish.so`)** — Official C++ NNUE engine (`UCI_Elo` 1320–3190).
      - **Weiss (`libweiss.so`)** — Lightweight open-source C UCI engine.
    - Extensible engine discovery: auto-detects extra `lib*.so` UCI binaries placed in `nativeLibraryDir`, **OEX** (`intent.chess.provider.ENGINE`) engine packages, and user-added **TCP** UCI engines (e.g. Termux `socat` on `127.0.0.1:<port>`).

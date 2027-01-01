@@ -10,7 +10,7 @@ Bundled UCI chess engines and open chess datasets distributed inside built APKs 
 
 All chess engines packaged under `android/app/src/main/jniLibs/arm64-v8a/` are executed strictly as **separate standalone OS processes** communicating via standard input/output using the Universal Chess Interface (UCI) protocol. Each engine binary is licensed under **GNU General Public License v3.0 (GPLv3)** (full text: <https://www.gnu.org/licenses/gpl-3.0.html>).
 
-### 1. tyagas 6.0 (`libtyagas.so`)
+### 1. tyagas 8.0 (`libtyagas.so`)
 - **License:** GNU GPLv3 (`GPL-3.0-only`)
 - **Description:** Custom Rust + NNUE chess engine with AVX2/ARM64 NEON inference, Lazy SMP, `MultiPV`, `UCI_LimitStrength`/`UCI_Elo` (1000–3000), and `PlayStyle` support.
 - **Source:** <https://github.com/tyagas2000/tyagas>
