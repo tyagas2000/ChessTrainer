@@ -22,7 +22,7 @@ data class LicenseEntry(
 object OpenSourceLicenses {
     const val APP_NAME = "ChessTrainer"
     const val APP_LICENSE_BADGE = "MIT License"
-    const val APP_COPYRIGHT = "Copyright (c) 2026 tyagas"
+    const val APP_COPYRIGHT = "Copyright (c) 2026-2027 tyagas"
     const val APP_REPO_URL = "https://github.com/tyagas2000/ChessTrainer"
     const val PRIVACY_POLICY_URL = "https://github.com/tyagas2000/ChessTrainer/blob/main/PRIVACY.md"
 
@@ -31,7 +31,7 @@ object OpenSourceLicenses {
             id = "tyagas",
             name = "tyagas 8.0",
             licenseBadge = "GNU GPL v3.0",
-            copyright = "Copyright (c) 2026 tyagas",
+            copyright = "Copyright (c) 2026-2027 tyagas",
             url = "https://github.com/tyagas2000/tyagas",
             descriptionRes = R.string.about_engine_tyagas_note,
             licenseDocument = LicenseDocument.GPL_V3,
@@ -77,7 +77,7 @@ object OpenSourceLicenses {
             id = "chess_piece_vectors",
             name = "Chess Piece Vector Art",
             licenseBadge = "MIT",
-            copyright = "Copyright (c) 2026 tyagas",
+            copyright = "Copyright (c) 2026-2027 tyagas",
             url = APP_REPO_URL,
             descriptionRes = R.string.about_asset_pieces_note,
             licenseDocument = LicenseDocument.MIT,
